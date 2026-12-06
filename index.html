@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agenda de la Facultad</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: institucional, claro y útil, como la cartelería de la Facultad
+   IDEA: el tablón mensual de actividades del vestíbulo
+   PICTURE: la propia cuadrícula del mes, grande, con las actividades por color
+   COLOUR and TYPE: naranja de la Facultad sobre blanco, gris cálido de fondo; Inter Tight
+   LAYOUT: barra de marca, título y navegación del mes, filtros, cuadrícula, detalle del día */
+:root{color-scheme:light dark;--bg:light-dark(#f3f3f2,#151413);--card:light-dark(#fff,#1f1d1b);--ink:light-dark(#1a1a1a,#f1efec);--mute:light-dark(#6b6865,#a7a29c);--line:light-dark(#e3e1de,#34312e);--or:light-dark(#c2410c,#ff8a4c);--orb:#e8590c;--soft:light-dark(#fdeee5,#3a2418)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Inter Tight",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--orb);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--card);border-top:6px solid var(--orb);border-bottom:1px solid var(--line);padding:14px max(4vw,16px);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:13px;line-height:1.15;color:var(--or);text-transform:uppercase}
+.brand svg{flex:none}
+.lab{font-weight:700;color:var(--or);font-size:18px}
+</style>
+<header class="top">
+  <div class="brand">
+    <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect x="2" y="3" width="8" height="28" rx="1.5" fill="#e8590c"/><path d="M12 3h8a8 8 0 0 1 0 16h-8z" fill="#e8590c"/><rect x="24" y="21" width="8" height="10" rx="1.5" fill="#e8590c"/></svg>
+    <span>Facultad de<br>Ciencias Políticas<br>y Sociología</span>
+  </div>
+  <span class="lab">Agenda</span>
+</header>
+
+<style>
+.wrap{max-width:1240px;margin:0 auto;padding:clamp(20px,3vw,40px) max(4vw,16px) 48px}
+.head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+h1{margin:0;font-size:clamp(32px,5vw,48px);line-height:1.05;font-weight:700;text-wrap:balance}
+.sub{margin:6px 0 0;color:var(--mute)}
+.nav{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.nav button{min-height:44px;padding:0 16px;border:1px solid var(--line);background:var(--card);border-radius:10px;font-weight:500}
+.nav .arrow{width:44px;padding:0;font-size:20px}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:0;border-radius:0;background:var(--card)}
+.seg button[aria-pressed=true]{background:var(--or);color:#fff}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.chip{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:15px}
+.chip i{width:10px;height:10px;border-radius:50%;background:var(--c)}
+.chip[aria-pressed=false]{opacity:.45}
+.chip[aria-pressed=false] i{background:transparent;box-shadow:inset 0 0 0 2px var(--c)}
+.note{font-size:13px;color:var(--mute);margin:0 0 14px}
+</style>
+<main class="wrap">
+  <div class="head">
+    <div>
+      <h1 id="mes">Diciembre 2026</h1>
+      <p class="sub" id="resumen"></p>
+    </div>
+    <div class="nav">
+      <button class="arrow" id="prev" aria-label="Mes anterior">‹</button>
+      <button id="hoy">Hoy</button>
+      <button class="arrow" id="next" aria-label="Mes siguiente">›</button>
+      <div class="seg" role="group" aria-label="Vista">
+        <button id="vMes" aria-pressed="true">Mes</button>
+        <button id="vLista" aria-pressed="false">Lista</button>
+      </div>
+    </div>
+  </div>
+  <div class="chips" id="chips"></div>
+  <p class="note" id="estado">Cargando actividades…</p>
+
+<style>
+.board{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:20px;align-items:start}
+.cal{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.dow,.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.dow div{padding:10px 8px;font-size:13px;font-weight:600;color:var(--mute);border-bottom:1px solid var(--line)}
+.day{min-height:112px;padding:6px;border:0;border-right:1px solid var(--line);border-bottom:1px solid var(--line);background:none;text-align:left;display:flex;flex-direction:column;gap:3px}
+.day:nth-child(7n){border-right:0}
+.day.out{background:light-dark(#fafaf9,#1a1817);color:var(--mute)}
+.day.nl{background:repeating-linear-gradient(135deg,transparent 0 6px,light-dark(#f4f2ef,#24211f) 6px 12px)}
+.day.sel{box-shadow:inset 0 0 0 2px var(--or)}
+.n{font-size:14px;font-weight:600;width:28px;height:28px;display:grid;place-items:center;border-radius:50%;flex:none}
+.today .n{background:var(--orb);color:#fff}
+.ev{display:block;font-size:12.5px;line-height:1.25;padding:3px 6px;border-radius:5px;background:color-mix(in srgb,var(--c) 14%,transparent);border-left:3px solid var(--c);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.more{font-size:12px;color:var(--mute);padding-left:4px}
+.dots{display:none;gap:3px;flex-wrap:wrap;padding-left:4px}
+.dots i{width:7px;height:7px;border-radius:50%;background:var(--c)}
+.legend{display:flex;gap:14px;padding:10px 12px;font-size:13px;color:var(--mute);flex-wrap:wrap}
+.legend span{display:inline-flex;gap:6px;align-items:center}
+.legend b{width:14px;height:14px;border-radius:3px;border:1px solid var(--line);background:repeating-linear-gradient(135deg,transparent 0 3px,light-dark(#e9e6e2,#34312e) 3px 6px)}
+@media(max-width:980px){.board{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){.day{min-height:62px;align-items:center;padding:4px 2px}.ev,.more{display:none}.dots{display:flex;justify-content:center;padding:0}.dow div{text-align:center;padding:8px 0}}
+</style>
+  <div class="board">
+    <section class="cal" id="calView" aria-label="Calendario mensual">
+      <div class="dow"><div>Lun</div><div>Mar</div><div>Mié</div><div>Jue</div><div>Vie</div><div>Sáb</div><div>Dom</div></div>
+      <div class="grid" id="grid"></div>
+      <div class="legend"><span><b></b>Día no lectivo</span></div>
+    </section>
+
+<style>
+.side{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.side h2{margin:0 0 4px;font-size:22px;line-height:1.15}
+.side .tag{margin:0 0 14px;color:var(--mute);font-size:14px}
+.item{display:grid;grid-template-columns:62px minmax(0,1fr);gap:10px;padding:12px 0;border-top:1px solid var(--line)}
+.item time{font-weight:700;font-size:15px;white-space:nowrap;color:var(--or)}
+.item h3{margin:0 0 2px;font-size:16px;line-height:1.3}
+.item p{margin:0;font-size:14px;color:var(--mute)}
+.cat{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;margin-top:6px}
+.cat i{width:8px;height:8px;border-radius:50%;background:var(--c)}
+.empty{color:var(--mute);margin:0;padding:12px 0;border-top:1px solid var(--line)}
+.list{display:none;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px 18px}
+.list h3.dia{margin:18px 0 0;font-size:14px;color:var(--mute);font-weight:600}
+.list h3.dia:first-child{margin-top:8px}
+.listing .board{grid-template-columns:minmax(0,1fr)}
+.listing #calView,.listing #side{display:none}.listing .list{display:block}
+</style>
+    <aside class="side" id="side" aria-live="polite"></aside>
+  </div>
+  <section class="list" id="list" aria-label="Actividades del mes"></section>
+</main>
+
+<script>
+{
+const CAT={doc:{n:'Docencia',c:'#2563eb'},inv:{n:'Investigación',c:'#7c3aed'},lab:{n:'PoliSocioLAB',c:'#e8590c'},ins:{n:'Institucional',c:'#0f766e'},est:{n:'Estudiantes',c:'#be185d'}};
+// ===== CONFIGURACIÓN: pega aquí los enlaces CSV publicados desde Google Sheets =====
+const CSV_ACTIVIDADES='https://docs.google.com/spreadsheets/d/1zZVeGweexKYRFG7szEi3G7z0XXRGLNjSYb50ICkyX04/gviz/tq?tqx=out:csv&sheet=Actividades';
+const CSV_NO_LECTIVOS='https://docs.google.com/spreadsheets/d/1zZVeGweexKYRFG7szEi3G7z0XXRGLNjSYb50ICkyX04/gviz/tq?tqx=out:csv&sheet=No%20lectivos';
+// ================================================================================
+let E=[],NL=[];
+const CATN={};for(const k in CAT)CATN[CAT[k].n.toLowerCase()]=k;
+function csv(t){const r=[];let row=[],f='',q=false;for(let i=0;i<t.length;i++){const ch=t[i];if(q){if(ch=='"'){if(t[i+1]=='"'){f+='"';i++}else q=false}else f+=ch}else if(ch=='"')q=true;else if(ch==','){row.push(f);f=''}else if(ch=='\n'){row.push(f);r.push(row);row=[];f=''}else if(ch!='\r')f+=ch}if(f||row.length){row.push(f);r.push(row)}return r}
+function fecha(v){v=(v||'').trim();let x=v.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);if(x)return x[1]+'-'+x[2].padStart(2,'0')+'-'+x[3].padStart(2,'0');x=v.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);if(x)return x[3]+'-'+x[2].padStart(2,'0')+'-'+x[1].padStart(2,'0');return null}
+function hora(v){const x=(v||'').trim().match(/^(\d{1,2}):(\d{2})/);return x?x[1].padStart(2,'0')+':'+x[2]:''}
+async function cargar(url){const r=await fetch(url,{cache:'no-store'});if(!r.ok)throw new Error(r.status);return csv(await r.text())}
+const MESES=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+const DIAS=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const key=dt=>dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0');
+const parse=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const now=new Date();const HOY=key(now);
+let y=now.getFullYear(),m=now.getMonth(),sel=HOY,view='mes';
+const on=new Set(Object.keys(CAT));
+try{const s=JSON.parse(localStorage.getItem('agendaCats')||'null');if(Array.isArray(s)){on.clear();s.forEach(k=>CAT[k]&&on.add(k))}}catch(e){}
+const $=id=>document.getElementById(id);
+const vis=()=>E.filter(e=>on.has(e.c));
+const ofDay=k=>vis().filter(e=>e.d===k).sort((a,b)=>a.h.localeCompare(b.h));
+const fmt=k=>{const d=parse(k);return DIAS[d.getDay()].replace(/^./,c=>c.toUpperCase())+' '+d.getDate()+' de '+MESES[d.getMonth()].toLowerCase()};
+const itemHTML=e=>`<div class="item"><time>${esc(e.h||'Todo el día')}</time><div><h3>${esc(e.t)}</h3><p>${[e.l,e.x].filter(Boolean).map(esc).join(' · ')}</p><span class="cat" style="--c:${CAT[e.c].c}"><i></i>${esc(CAT[e.c].n)}</span></div></div>`;
+
+function chips(){
+  $('chips').innerHTML=Object.entries(CAT).map(([k,v])=>`<button class="chip" data-k="${k}" style="--c:${v.c}" aria-pressed="${on.has(k)}"><i></i>${v.n}</button>`).join('');
+}
+function render(){
+  $('mes').textContent=MESES[m]+' '+y;
+  const pre=y+'-'+String(m+1).padStart(2,'0');
+  const month=vis().filter(e=>e.d.startsWith(pre));
+  $('resumen').textContent=month.length?month.length+(month.length===1?' actividad prevista':' actividades previstas'):'Sin actividades previstas';
+  const first=new Date(y,m,1);const off=(first.getDay()+6)%7;
+  const start=new Date(y,m,1-off);const cells=[];
+  const total=Math.ceil((off+new Date(y,m+1,0).getDate())/7)*7;
+  for(let i=0;i<total;i++){
+    const d=new Date(start.getFullYear(),start.getMonth(),start.getDate()+i);const k=key(d);const evs=ofDay(k);
+    const cls=['day',d.getMonth()!==m?'out':'',k===HOY?'today':'',k===sel?'sel':'',(NL.includes(k)||d.getDay()===0||d.getDay()===6)?'nl':''].join(' ');
+    const lab=fmt(k)+(evs.length?', '+evs.length+(evs.length===1?' actividad':' actividades'):'');
+    cells.push(`<button class="${cls}" data-k="${k}" aria-label="${lab}"><span class="n">${d.getDate()}</span>${evs.slice(0,3).map(e=>`<span class="ev" style="--c:${CAT[e.c].c}">${esc(e.h)} ${esc(e.t)}</span>`).join('')}${evs.length>3?`<span class="more">+${evs.length-3} más</span>`:''}<span class="dots">${evs.map(e=>`<i style="--c:${CAT[e.c].c}"></i>`).join('')}</span></button>`);
+  }
+  $('grid').innerHTML=cells.join('');
+  const de=ofDay(sel);
+  $('side').innerHTML=`<h2>${fmt(sel)}</h2><p class="tag">${NL.includes(sel)?'Día no lectivo':(de.length?de.length+(de.length===1?' actividad':' actividades'):'')}</p>`+(de.length?de.map(itemHTML).join(''):'<p class="empty">No hay actividades este día.</p>');
+  const days=[...new Set(month.map(e=>e.d))].sort();
+  $('list').innerHTML=days.length?days.map(k=>`<h3 class="dia">${fmt(k)}</h3>`+ofDay(k).map(itemHTML).join('')).join(''):'<p class="empty">No hay actividades este mes con los filtros elegidos.</p>';
+  document.body.classList.toggle('listing',view==='lista');
+  $('vMes').setAttribute('aria-pressed',view==='mes');$('vLista').setAttribute('aria-pressed',view==='lista');
+}
+function go(dm){m+=dm;if(m<0){m=11;y--}if(m>11){m=0;y++}sel=key(new Date(y,m,1));if(HOY.startsWith(key(new Date(y,m,1)).slice(0,7)))sel=HOY;render()}
+$('prev').onclick=()=>go(-1);$('next').onclick=()=>go(1);
+$('hoy').onclick=()=>{y=now.getFullYear();m=now.getMonth();sel=HOY;render()};
+$('vMes').onclick=()=>{view='mes';render()};$('vLista').onclick=()=>{view='lista';render()};
+$('grid').onclick=ev=>{const b=ev.target.closest('.day');if(!b)return;sel=b.dataset.k;const d=parse(sel);if(d.getMonth()!==m){y=d.getFullYear();m=d.getMonth()}render();if(innerWidth<=980)$('side').scrollIntoView({behavior:'smooth',block:'nearest'})};
+$('chips').onclick=ev=>{const b=ev.target.closest('.chip');if(!b)return;const k=b.dataset.k;on.has(k)?on.delete(k):on.add(k);try{localStorage.setItem('agendaCats',JSON.stringify([...on]))}catch(e){}chips();render()};
+document.addEventListener('keydown',ev=>{if(ev.target.closest('input,textarea'))return;if(ev.key==='ArrowLeft'&&ev.altKey)go(-1);if(ev.key==='ArrowRight'&&ev.altKey)go(1)});
+chips();render();
+Promise.all([cargar(CSV_ACTIVIDADES),CSV_NO_LECTIVOS.startsWith('http')?cargar(CSV_NO_LECTIVOS):Promise.resolve([])]).then(([a,n])=>{
+  E=a.slice(1).map(r=>({d:fecha(r[0]),h:hora(r[1]),t:(r[2]||'').trim(),l:(r[3]||'').trim(),c:CATN[(r[4]||'').trim().toLowerCase()]||'ins',x:(r[5]||'').trim()})).filter(e=>e.d&&e.t);
+  NL=(n.length&&/motivo/i.test(n[0][1]||''))?n.slice(1).map(r=>fecha(r[0])).filter(Boolean):[];
+  $('estado').textContent='';render();
+}).catch(()=>{$('estado').textContent='No se han podido cargar las actividades. Inténtalo de nuevo más tarde.'});
+}
+</script>
+</body>
+</html>
