@@ -3,7 +3,7 @@
 (() => {
   const script = document.currentScript;
   const url = new URL('embed.html', script.src);
-  for (const opcion of ['vista', 'tema']) {
+  for (const opcion of ['vista', 'tema', 'categoria']) {
     if (script.dataset[opcion]) url.searchParams.set(opcion, script.dataset[opcion]);
   }
 

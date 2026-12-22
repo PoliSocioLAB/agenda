@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
 <head>
 <meta charset="utf-8">
@@ -6,62 +6,16 @@
 <meta name="robots" content="noindex">
 <title>Agenda de la Facultad (versión incrustable)</title>
 <!--
-  Versión de la agenda para incrustar en otras webs. Instrucciones en README.md.
-
-  No contiene una copia del calendario: carga index.html y solo le oculta la
-  cabecera. Los cambios en index.html aparecen solos en todas las webs.
-  No cambies el nombre de este archivo: su dirección está pegada en otras webs.
-
-  Depende de tres cosas de index.html. Si alguna cambia, la agenda se sigue viendo:
-    .top     cabecera            (si cambia, reaparece la cabecera)
-    .wrap    márgenes laterales  (si cambia, quedan los márgenes originales)
-    #vLista  botón "Lista"       (si cambia, ?vista=lista abre la vista normal)
+  Dirección pegada en otras webs: no cambies el nombre ni el sitio de este archivo.
+  Solo abre la agenda normal (index.html) en modo incrustado. Instrucciones en README.md.
 -->
-<style>
-html,body{height:100%;margin:0}
-body{display:flex;flex-direction:column;font:14px/1.4 system-ui,sans-serif}
-iframe{flex:1;min-height:0;width:100%;border:0;display:block}
-p{margin:0;padding:8px 12px;text-align:right}
-a{color:inherit}
-</style>
-</head>
-<body>
-<iframe id="agenda" title="Agenda de la Facultad"></iframe>
-<p id="pie"><a href="./" target="_blank" rel="noopener">Abrir la agenda completa</a></p>
 <script>
 const params = new URLSearchParams(location.search);
-const tema = {claro: 'light', oscuro: 'dark'}[params.get('tema') || 'claro']; // "auto": el del dispositivo
-const marco = document.getElementById('agenda');
-const pie = document.getElementById('pie');
-
-marco.addEventListener('load', () => {
-  const doc = marco.contentDocument;
-  if (tema) doc.documentElement.dataset.theme = tema;
-
-  const estilo = doc.createElement('style');
-  estilo.textContent = '.top{display:none!important}.wrap{max-width:none!important;padding:12px!important}';
-  doc.head.append(estilo);
-
-  if (params.get('vista') === 'lista') doc.getElementById('vLista')?.click();
-
-  // El pie toma los colores de la agenda, sean los que sean
-  const colores = () => {
-    const c = marco.contentWindow.getComputedStyle(doc.body);
-    document.body.style.background = c.backgroundColor;
-    document.body.style.color = c.color;
-  };
-  colores();
-  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', colores);
-
-  // Comunica la altura a embed.js, si la web lo usa
-  const avisar = () => parent.postMessage({
-    tipo: 'agenda-altura',
-    altura: Math.ceil(doc.body.getBoundingClientRect().height + pie.offsetHeight)
-  }, '*');
-  new marco.contentWindow.ResizeObserver(avisar).observe(doc.body);
-  avisar();
-});
-marco.src = './';
+params.set('incrustada', '1');
+location.replace('./?' + params);
 </script>
+</head>
+<body>
+<p><a href="./" target="_blank" rel="noopener">Abrir la agenda de la Facultad</a></p>
 </body>
 </html>

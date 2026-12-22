@@ -2,6 +2,51 @@
 
 Agenda de la Facultad de Ciencias Políticas y Sociología (UGR): <https://polisociolab.github.io/agenda/>
 
+Las actividades se leen de una hoja de Google cada vez que alguien abre la página. Para añadir, cambiar o quitar una actividad basta con editar la hoja.
+
+## La hoja de Google
+
+Tiene que estar compartida como **Cualquier persona con el enlace: Lector**.
+
+| Columna | Obligatoria | Ejemplos |
+| --- | --- | --- |
+| Fecha | Sí | `18/12/2026`, `18 de diciembre de 2026` |
+| Título | Sí | `Junta de Facultad` |
+| Hora | No (vacía: «Todo el día») | `12:00`, `12:00 - 13:30` |
+| Lugar | No | `Salón de Grados` |
+| Categoría | No | `Docencia`, `Investigación`, `PoliSocioLAB`, `Institucional`, `Estudiantes`, `Biblioteca` |
+| Descripción | No | Las direcciones web se convierten en enlaces |
+| Fecha fin | No | Último día, si dura varios |
+| Hora fin | No | `13:30` |
+| Enlace | No | `https://…`, se muestra como «Más información» |
+
+- El orden de las columnas da igual; el encabezado, no.
+- **Añadir sin bajar hasta el final:** en la hoja, abre *Datos > Cambiar vista > Próximas*. Oculta lo pasado y deja filas vacías justo debajo de lo que está por venir. La web ordena sola las actividades.
+- Una fila sin título o con una fecha que no se entiende no se muestra. La consola del navegador indica qué fila es y por qué.
+- **Categorías:** los filtros muestran solo las que tienen actividades en el mes que se está viendo. Una categoría nueva funciona sin tocar la web; para elegir su color, añádela en `config.js`.
+- **Desplegable de categorías:** en la hoja, selecciona la columna Categoría desde la fila 2 y edítalo en *Datos > Validación de datos*.
+- **Días no lectivos:** crea en la misma hoja una pestaña llamada `No lectivos` con las columnas `Fecha`, `Motivo` y, si quieres, `Fecha fin`.
+
+### Usar otra hoja
+
+Abre la pestaña de actividades, copia la dirección del navegador y pégala en `HOJA`, dentro de `config.js`.
+
+## Enlaces directos
+
+`?dia=2026-12-18`, `?vista=lista` y `?categoria=PoliSocioLAB` se pueden combinar. La dirección del navegador ya los incluye al moverse por la agenda.
+
+Al imprimir la página sale el mes en un A4 horizontal, o la lista si es la vista abierta.
+
+## Suscripción desde el calendario
+
+El botón «Suscribirse» usa <https://polisociolab.github.io/agenda/agenda.ics>. Esa dirección no debe cambiar: es la que tienen guardada los calendarios suscritos.
+
+La tarea `.github/workflows/calendario.yml` lee la hoja cada 15 minutos (GitHub puede retrasarla) y, solo si hay cambios, guarda un `agenda.ics` nuevo y lo publica. Después, cada aplicación decide cuándo consultarlo: Google Calendar y Outlook pueden tardar un día.
+
+- **Actualizarlo ya:** pestaña *Actions > Calendario de suscripción > Run workflow*.
+- **Si deja de actualizarse:** GitHub desactiva las tareas programadas tras 60 días sin cambios en el repositorio, algo posible en verano. Se reactiva en esa misma pantalla con *Enable workflow*.
+- **Si la hoja no se puede leer:** la tarea falla y se conserva el último calendario.
+
 ## Incrustar la agenda en otra web
 
 Los cambios en la agenda llegan solos a todas las webs que la incrustan: no hay que volver a pegar el código.
@@ -30,12 +75,32 @@ Para gestores de contenidos que no permiten `<script>`. La altura es fija y, si 
 | --- | --- | --- |
 | `vista` | `mes`, `lista` | `mes` |
 | `tema` | `claro`, `oscuro`, `auto` (el del dispositivo) | `claro` |
+| `categoria` | Una categoría de la hoja: solo se muestran sus actividades | todas |
 
-- Con script: `<script src="https://polisociolab.github.io/agenda/embed.js" data-vista="lista" data-tema="auto"></script>`
-- Con iframe: `https://polisociolab.github.io/agenda/embed.html?vista=lista&tema=auto`
+- Con script: `<script src="https://polisociolab.github.io/agenda/embed.js" data-vista="lista" data-categoria="PoliSocioLAB"></script>`
+- Con iframe: `https://polisociolab.github.io/agenda/embed.html?vista=lista&categoria=PoliSocioLAB`
 
-## Al cambiar la agenda
+## Archivos
 
-- `index.html` se puede modificar o sustituir entero. `embed.html` lo carga tal cual y solo oculta la cabecera.
-- `embed.html` y `embed.js` no deben cambiar de nombre ni de sitio: otras webs apuntan a ellos.
-- Si cambian la clase `.top` (cabecera), la clase `.wrap` (márgenes) o el botón `#vLista`, hay que actualizarlos en `embed.html`. Mientras tanto, la agenda se sigue viendo, pero con la cabecera o los márgenes originales, o sin abrirse en vista de lista.
+| Archivo | Qué hace |
+| --- | --- |
+| `config.js` | Enlace a la hoja y colores de las categorías |
+| `datos.js` | Lee la hoja e interpreta fechas, horas y columnas |
+| `agenda.js` | Dibuja la agenda |
+| `scripts/generar-ics.mjs` | Crea `agenda.ics` a partir de la hoja. `agenda.ics` no se edita a mano |
+| `styles.css` | Diseño, con los mismos colores y letra que `/reservas/` |
+| `theme.js` | Tema claro u oscuro, compartido con la portada y `/reservas/` |
+| `nevada.js` | Nieve de la cabecera en diciembre, igual que en `/reservas/` |
+| `embed.html`, `embed.js` | Versión incrustable. No deben cambiar de nombre ni de sitio: otras webs apuntan a ellos |
+
+Probar en local (abrir `index.html` con doble clic no funciona):
+
+```bash
+python3 -m http.server 8080
+```
+
+Pasar las pruebas:
+
+```bash
+node --test tests/*.test.mjs
+```
