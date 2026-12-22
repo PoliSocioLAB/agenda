@@ -95,17 +95,14 @@ svg { width: 1.125rem; height: 1.125rem; flex: none; fill: none; stroke: current
   position: relative;
   display: flex;
   align-items: center;
-  gap: 0.6rem 1rem;
-  min-height: 4rem;
-  padding: 0.5rem var(--lado);
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 3.75rem;
+  padding: 0.4rem var(--lado);
   background: var(--hoja);
   border-bottom: 1px solid var(--linea);
 }
-.barra :is(.marca, .navegacion h1) { background: var(--hoja); box-shadow: 0 0 0 0.35rem var(--hoja); }
-.navegacion, .acciones, .grupo { display: flex; align-items: center; }
-.navegacion { gap: 0.9rem; margin-left: 1.25rem; }
-.grupo, .acciones { gap: 0.4rem; }
-.acciones { margin-left: auto; }
+.barra .marca { background: var(--hoja); box-shadow: 0 0 0 0.35rem var(--hoja); }
 .marca { display: flex; align-items: center; gap: 0.9rem; }
 .logo { padding-right: 0.9rem; border-right: 1px solid var(--linea); font-size: 0.75rem; line-height: 1.2; }
 .logo img { display: block; width: 9.75rem; height: auto; }
@@ -119,9 +116,16 @@ svg { width: 1.125rem; height: 1.125rem; flex: none; fill: none; stroke: current
 
 /* Mes y controles */
 main { flex: 1; width: 100%; padding: 0.75rem var(--lado) 2rem; }
-h1 { font-size: 1.5rem; font-weight: 800; line-height: 1.2; letter-spacing: -0.03em; white-space: nowrap; }
-.opciones-vista { display: flex; align-items: center; gap: 0.5rem 1rem; margin-bottom: 0.65rem; }
-#estado { margin-left: auto; color: var(--suave); font-size: 0.875rem; white-space: nowrap; }
+/* Encima del calendario, en una línea: qué mes, qué categorías y qué vista */
+.mando { display: flex; align-items: center; gap: 0.6rem 1rem; margin-bottom: 0.75rem; }
+/* El ancho del mes más largo, para que las flechas no se muevan al pasar de uno a otro. */
+h1 { min-width: 13.6rem; font-size: 1.625rem; font-weight: 800; line-height: 1.2; letter-spacing: -0.03em; white-space: nowrap; }
+.grupo { display: flex; flex: none; align-items: center; gap: 0.35rem; }
+.grupo .boton { min-height: 2.375rem; }
+.grupo .icono { width: 2.375rem; }
+.mando .segmento { margin-left: auto; }
+#estado:not(.a-la-vista) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+#estado.a-la-vista { position: fixed; z-index: 3; bottom: 1.25rem; left: 50%; translate: -50%; width: max-content; max-width: calc(100vw - 2rem); padding: 0.7rem 1.1rem; border-radius: 6px; background: var(--tinta); color: var(--sobre-tinta); font-weight: 600; }
 .suscripcion { position: absolute; inset: auto; margin: 0; width: min(23rem, calc(100vw - 1.5rem)); padding: 1.1rem 1.25rem 1.25rem; background: var(--hoja); color: var(--tinta); border: 1px solid var(--linea); border-radius: 8px; box-shadow: 0 12px 28px -8px light-dark(rgb(23 27 32 / 0.14), rgb(0 0 0 / 0.52)); }
 .suscripcion h2 { font-size: 1.125rem; font-weight: 750; letter-spacing: -0.01em; line-height: 1.3; }
 .suscripcion p { margin-top: 0.4rem; font-size: 0.875rem; color: var(--suave); }
@@ -165,7 +169,7 @@ h1 { font-size: 1.5rem; font-weight: 800; line-height: 1.2; letter-spacing: -0.0
 /* Calendario: seis semanas y siete columnas iguales, con el mismo tamaño todos los meses.
    Dentro de un día, cada línea (actividad, barra, aviso o «y N más») mide --actividad.
    agenda.js lee estas medidas, en rem, para saber cuántas líneas caben. */
-.tablero { display: grid; gap: 1.25rem; align-items: start; }
+.cuerpo { display: grid; gap: 1.25rem; align-items: start; }
 .calendario {
   --letra-actividad: 0.6875rem; --actividad: 1.125; --separacion: 0.125; --cabeza: 1.7; --borde: 0.12; --alto-dias: 1.75; --semana: 5.5rem;
   --caja: calc((var(--actividad) - var(--separacion)) * 1rem);
@@ -239,7 +243,12 @@ h1 { font-size: 1.5rem; font-weight: 800; line-height: 1.2; letter-spacing: -0.0
 
 .campo { flex: 1 1 100%; }
 
-/* Panel del día */
+/* Columna derecha: el día elegido, lo próximo y la suscripción */
+.lateral { display: grid; gap: 1.25rem; }
+.suscribirse { padding: 1.1rem 1.25rem 1.25rem; background: var(--hoja); border: 1px solid var(--linea); border-radius: 8px; }
+.suscribirse h2 { font-size: 1.0625rem; font-weight: 750; line-height: 1.3; letter-spacing: -0.01em; }
+.suscribirse p { margin-top: 0.15rem; font-size: 0.875rem; color: var(--suave); }
+.suscribirse .boton { width: 100%; margin-top: 0.8rem; }
 .panel { display: grid; gap: 1.25rem; scroll-margin-block: 1rem; }
 .panel:empty { display: none; }
 .panel > section, .panel > .panel-alto, .esqueleto { background: var(--hoja); border: 1px solid var(--linea); border-radius: 8px; }
@@ -277,24 +286,30 @@ h1 { font-size: 1.5rem; font-weight: 800; line-height: 1.2; letter-spacing: -0.0
 .que > span { color: var(--suave); }
 
 @media (min-width: 61rem) {
-  .tablero { grid-template-columns: minmax(0, 1fr) 21rem; }
+  .cuerpo { grid-template-columns: minmax(0, 1fr) 21rem; }
 }
 
 /* En ordenador, el mes cabe entero en la pantalla y las semanas se reparten el alto. */
 @media screen and (min-width: 61rem) and (min-height: 38rem) {
-  :root:not(.incrustada) body:has(#tablero:not([hidden])) {
+  :root:not(.incrustada) body:has(#calendario:not([hidden])) {
     height: 100dvh;
     & main { display: flex; flex-direction: column; min-height: 0; padding-bottom: 0.75rem; }
-    & .tablero { flex: 1; min-height: 0; grid-template-rows: minmax(0, 1fr); align-items: stretch; }
+    & .cuerpo { flex: 1; min-height: 0; grid-template-rows: minmax(0, 1fr); align-items: stretch; }
     & .calendario { height: auto; }
+    & .lateral { display: flex; flex-direction: column; min-height: 0; }
+    & .suscribirse { flex: none; }
     & .panel { align-content: start; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; border-radius: 8px; }
   }
 }
 @media screen and (min-width: 61rem) and (min-height: 38rem) and (max-height: 46rem) {
-  .barra { min-height: 3.5rem; padding-block: 0.3rem; }
+  .barra { min-height: 3.25rem; padding-block: 0.2rem; }
+  .lateral { gap: 0.75rem; }
+  .suscribirse { padding: 0.75rem 1rem; }
+  .suscribirse p { display: none; }
+  .suscribirse .boton { margin-top: 0.5rem; min-height: 2.375rem; }
   .logo img { width: 8.5rem; }
   main { padding-top: 0.5rem; }
-  .opciones-vista { margin-bottom: 0.45rem; }
+  .mando { margin-bottom: 0.5rem; }
   .calendario { --actividad: 1.15; --cabeza: 1.4; --borde: 0.12; --alto-dias: 1.6; }
   .numero { font-size: 0.8125rem; }
 }
@@ -311,7 +326,7 @@ h1 { font-size: 1.5rem; font-weight: 800; line-height: 1.2; letter-spacing: -0.0
 .cierre .cuando { background: var(--error-fondo); color: var(--error-tinta); }
 
 /* Lista del mes: una hoja por día, como la vista Agenda de Reservas */
-.lista { display: grid; gap: 1rem; max-width: 75rem; }
+.lista { display: grid; gap: 1rem; }
 .jornada { background: var(--hoja); border: 1px solid var(--linea); border-radius: 8px; overflow: hidden; }
 .jornada h2 { display: flex; align-items: center; gap: 0.6rem; padding: 0.75rem 1.25rem; background: var(--hoja-2); border-bottom: 1px solid var(--linea-2); font-size: 1rem; font-weight: 750; }
 .marca-hoy { padding: 0.1rem 0.55rem; border-radius: 999px; background: var(--marca); color: #fff; font-size: 0.8125rem; font-weight: 700; }
@@ -338,21 +353,14 @@ h1 { font-size: 1.5rem; font-weight: 800; line-height: 1.2; letter-spacing: -0.0
 
 /* Dentro de otra web (embed.html): sin cabecera ni pie */
 .incrustada body { min-height: 0; }
-.incrustada :is(.marca, .pie, .saltar, [data-theme-toggle]) { display: none; }
-.incrustada .barra { min-height: 0; padding: 0.75rem 0.75rem 0; background: none; border: 0; }
-.incrustada .barra h1 { background: none; box-shadow: none; }
-.incrustada .navegacion { margin: 0; }
-.incrustada main { max-width: none; padding: 0.75rem; }
-@media (max-width: 60.99rem) {
-  .incrustada .navegacion { order: 0; flex: 1; }
-}
+.incrustada :is(.barra, .pie, .saltar) { display: none; }
+.incrustada main { padding: 0.75rem; }
 .incrustada .pie-incrustada { display: block; padding: 0 0.75rem 0.75rem; text-align: right; font-size: 0.875rem; }
 
-/* Sin ancho para una sola línea: logo y acciones arriba, mes debajo */
-@media (max-width: 60.99rem) {
-  .barra { flex-wrap: wrap; }
-  .navegacion { order: 1; flex: 1 0 100%; justify-content: space-between; margin: 0; }
-  .navegacion h1 { order: -1; }
+/* Sin ancho para una sola línea: el mes y sus flechas arriba, categorías y vista debajo */
+@media (max-width: 78rem) {
+  .mando { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+  h1 { min-width: 0; }
 }
 @media (max-width: 44.99rem) {
   :root { --lado: 1rem; }
@@ -360,13 +368,10 @@ h1 { font-size: 1.5rem; font-weight: 800; line-height: 1.2; letter-spacing: -0.0
   .logo { padding-right: 0.65rem; }
   .marca { gap: 0.65rem; }
   .nombre { font-size: 1.25rem; }
-  .barra { column-gap: 0.5rem; }
-  h1 { font-size: 1.375rem; }
-  .suscribir { width: 2.75rem; padding: 0; }
-  .suscribir span { display: none; }
-  .opciones-vista { gap: 0.6rem; }
-  .filtros { flex: 1; }
-  #estado { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  h1 { font-size: 1.3125rem; }
+  .mando { gap: 0.6rem 0.5rem; }
+  .grupo .boton { min-height: 2.75rem; }
+  .grupo .icono { width: 2.75rem; }
 }
 
 @media (max-width: 22.5rem) {
@@ -392,10 +397,11 @@ h1 { font-size: 1.5rem; font-weight: 800; line-height: 1.2; letter-spacing: -0.0
   :root { color-scheme: light; }
   * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
   body { background: #fff; min-height: 0; }
-  .grupo, .acciones, .segmento, .suscripcion, .filtros, .aviso, .pie, .panel, .accion, .ventana, [data-theme-toggle] { display: none !important; }
+  .grupo, .segmento, .suscripcion, .filtros, .aviso, .pie, .lateral, #estado, .accion, .ventana, [data-theme-toggle] { display: none !important; }
   .barra { min-height: 0; padding-inline: 0; }
   main { padding: 0.5rem 0 0; max-width: none; }
-  .tablero { grid-template-columns: 1fr; }
+  .cuerpo { grid-template-columns: 1fr; }
+  .mando { display: block; }
   .topbar-winter-canvas { display: none; }
   .fila, .ficha { break-inside: avoid; }
   [aria-selected="true"] > .dia { box-shadow: none; }

@@ -1,9 +1,9 @@
-import { HOJA, CIERRES, COLORES } from './config.js?v=3';
+import { HOJA, CIERRES, COLORES } from './config.js?v=4';
 import {
   direccionesCsv, leerCsv, leerActividades, leerCierres,
   sumarDias, sumarMeses, diaSemana, semanasDelMes, tramosDeSemana, estaCerrado, aFecha, enGranada, normal, enlaceGoogle, archivoIcs, clave as claveDe, buscarActividad, rutaActividad,
-} from './datos.js?v=3';
-import { initDecemberEasterEgg } from './nevada.js?v=3';
+} from './datos.js?v=4';
+import { initDecemberEasterEgg } from './nevada.js?v=4';
 
 const COPIA = 'agenda-copia';
 const REFRESCO = 5 * 60 * 1000;
@@ -222,7 +222,7 @@ function abrirPedida(definitivo) {
   const ev = buscarActividad(estado.actividades, estado.dia, pedida);
   if (ev || definitivo) pedida = null;
   if (ev) abrir(ev);
-  else if (definitivo) anunciar('Esa actividad ha cambiado o ya no está en la agenda');
+  else if (definitivo) anunciar('Esa actividad ha cambiado o ya no está en la agenda', true);
 }
 
 function botonCompartir() {
@@ -445,7 +445,8 @@ function pintar() {
   const n = delMes(lista, estado.mes).length;
   if (estado.cargado) anunciar(n ? cuantas(n) : 'Sin actividades');
   const enLista = estado.vista === 'lista';
-  $('tablero').hidden = enLista;
+  $('calendario').hidden = enLista;
+  $('panel').hidden = enLista;
   $('lista').hidden = !enLista;
   $('vMes').setAttribute('aria-pressed', String(!enLista));
   $('vLista').setAttribute('aria-pressed', String(enLista));
@@ -460,13 +461,18 @@ function guardarDireccion() {
   try { history.replaceState(null, '', direccion()); } catch { /* Algunos navegadores limitan los cambios seguidos. */ }
 }
 
+// Lo leen los lectores de pantalla; con `aLaVista` sale además unos segundos sobre la página.
 let restaurar;
-function anunciar(texto) {
+function anunciar(texto, aLaVista = false) {
   clearTimeout(restaurar);
   const p = $('estado');
   if (texto === 'Enlace copiado') {
     const previo = p.textContent;
     restaurar = setTimeout(() => { p.textContent = previo; }, 2000);
+  }
+  if (aLaVista) {
+    p.classList.add('a-la-vista');
+    setTimeout(() => p.classList.remove('a-la-vista'), 7000);
   }
   if (p.textContent !== texto) p.textContent = texto;
 }
@@ -567,13 +573,16 @@ ventana.addEventListener('click', ev => { if (ev.target === ev.currentTarget) ev
     } catch { $('susDireccion').focus(); }
   });
 
-  // Se abre bajo el botón, sin salirse de la pantalla.
+  // Se abre junto al botón, sin salirse de la pantalla.
   const caja = $('suscripcion');
   const colocar = () => {
     const b = $('suscribir').getBoundingClientRect(), margen = 12;
     const izquierda = Math.min(b.left, document.documentElement.clientWidth - caja.offsetWidth - margen);
     caja.style.left = `${Math.max(margen, izquierda) + scrollX}px`;
-    caja.style.top = `${b.bottom + 8 + scrollY}px`;
+    // Debajo del botón si cabe; si no, encima.
+    const debajo = b.bottom + 8, alto = caja.offsetHeight;
+    const arriba = debajo + alto + margen <= innerHeight ? debajo : Math.max(margen, Math.min(b.top - 8 - alto, innerHeight - alto - margen));
+    caja.style.top = `${arriba + scrollY}px`;
   };
   caja.addEventListener('toggle', ev => {
     if (ev.newState === 'open') { colocar(); addEventListener('resize', colocar); } else removeEventListener('resize', colocar);

@@ -29,10 +29,10 @@
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
   <link rel="preload" href="assets/fonts/schibsted-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preconnect" href="https://docs.google.com" crossorigin>
-  <link rel="modulepreload" href="datos.js?v=3">
-  <link rel="modulepreload" href="config.js?v=3">
-  <link rel="stylesheet" href="styles.css?v=3">
-  <script type="module" src="agenda.js?v=3"></script>
+  <link rel="modulepreload" href="datos.js?v=4">
+  <link rel="modulepreload" href="config.js?v=4">
+  <link rel="stylesheet" href="styles.css?v=4">
+  <script type="module" src="agenda.js?v=4"></script>
 </head>
 <body>
   <a class="saltar" href="#contenido">Saltar al contenido principal</a>
@@ -56,33 +56,28 @@
       </a>
       <span class="nombre">Agenda</span>
     </div>
-    <div class="navegacion">
+    <button type="button" class="boton icono" data-theme-toggle aria-label="Cambiar entre tema claro y oscuro">
+      <svg class="t-auto" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18Z" fill="currentColor" stroke="none"/></svg>
+      <svg class="t-claro" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      <svg class="t-oscuro" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+    </button>
+  </header>
+
+  <main id="contenido" tabindex="-1">
+    <div class="mando">
+      <h1 id="mes">Agenda</h1>
       <div class="grupo" role="group" aria-label="Cambiar de mes">
         <button type="button" class="boton" id="hoy">Hoy</button>
         <button type="button" class="boton icono" id="anterior" aria-label="Mes anterior"><svg aria-hidden="true"><use href="#i-anterior"/></svg></button>
         <button type="button" class="boton icono" id="siguiente" aria-label="Mes siguiente"><svg aria-hidden="true"><use href="#i-siguiente"/></svg></button>
       </div>
-      <h1 id="mes">Agenda</h1>
-    </div>
-    <div class="acciones">
-      <button type="button" class="boton suscribir" id="suscribir" aria-label="Suscribirse" popovertarget="suscripcion"><svg aria-hidden="true"><use href="#i-anadir"/></svg><span>Suscribirse</span></button>
-      <button type="button" class="boton icono" data-theme-toggle aria-label="Cambiar entre tema claro y oscuro">
-      <svg class="t-auto" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18Z" fill="currentColor" stroke="none"/></svg>
-      <svg class="t-claro" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
-      <svg class="t-oscuro" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-    </button>
-    </div>
-  </header>
-
-  <main id="contenido" tabindex="-1">
-    <div class="opciones-vista">
       <div class="filtros" id="filtros" role="group" aria-label="Filtrar por categoría"></div>
-      <p id="estado" role="status">Cargando actividades…</p>
       <div class="segmento" role="group" aria-label="Vista">
         <button type="button" id="vMes" aria-pressed="true">Mes</button>
         <button type="button" id="vLista" aria-pressed="false">Lista</button>
       </div>
     </div>
+    <p id="estado" role="status">Cargando actividades…</p>
 
     <div class="suscripcion" id="suscripcion" popover role="dialog" aria-labelledby="suscripcionTitulo">
       <h2 id="suscripcionTitulo">Suscribirse a la agenda</h2>
@@ -102,11 +97,18 @@
       <button type="button" class="boton" id="reintentar">Reintentar</button>
     </div>
 
-    <div class="tablero" id="tablero">
+    <div class="cuerpo">
       <div class="calendario" id="calendario" role="grid" aria-labelledby="mes"></div>
-      <aside class="panel" id="panel" aria-label="Actividades del día y próximas"></aside>
+      <div class="lista" id="lista" hidden></div>
+      <div class="lateral">
+        <aside class="panel" id="panel" aria-label="Actividades del día y próximas"></aside>
+        <section class="suscribirse" aria-labelledby="suscribirseTitulo">
+          <h2 id="suscribirseTitulo">La agenda en tu calendario</h2>
+          <p>Se actualiza sola en Apple, Google u Outlook.</p>
+          <button type="button" class="boton suscribir" id="suscribir" popovertarget="suscripcion"><svg aria-hidden="true"><use href="#i-anadir"/></svg>Suscribirse</button>
+        </section>
+      </div>
     </div>
-    <div class="lista" id="lista" hidden></div>
 
     <noscript><p class="aviso">La agenda necesita JavaScript para mostrar las actividades.</p></noscript>
   </main>
