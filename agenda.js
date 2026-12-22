@@ -1,14 +1,15 @@
-import { HOJA, NO_LECTIVOS, COLORES } from './config.js';
+import { HOJA, CIERRES, COLORES } from './config.js?v=2';
 import {
-  direccionesCsv, direccionesNoLectivos, leerCsv, leerActividades, leerNoLectivos,
-  sumarDias, sumarMeses, diaSemana, semanasDelMes, aFecha, enGranada, normal, enlaceGoogle, archivoIcs,
-} from './datos.js';
-import { initDecemberEasterEgg } from './nevada.js';
+  direccionesCsv, leerCsv, leerActividades, leerCierres,
+  sumarDias, sumarMeses, diaSemana, semanasDelMes, tramosDeSemana, estaCerrado, aFecha, enGranada, normal, enlaceGoogle, archivoIcs, clave as claveDe, buscarActividad, rutaActividad,
+} from './datos.js?v=2';
+import { initDecemberEasterEgg } from './nevada.js?v=2';
 
 const COPIA = 'agenda-copia';
 const REFRESCO = 5 * 60 * 1000;
 const ESPERA = 12000;
 const MAX_POR_DIA = 3;
+const MAX_TRAMOS = 2;
 const MAX_PROXIMAS = 4;
 
 const $ = id => document.getElementById(id);
@@ -58,7 +59,13 @@ const horario = ev => (ev.hora ? ev.hora + (ev.fin ? `–${ev.fin}` : '') : 'Tod
 
 const FIJOS = new Map(Object.entries(COLORES).map(([nombre, color]) => [normal(nombre), color]));
 const ORDEN = [...FIJOS.keys()];
-const OTROS = [['#0a5f86', '#7cc7ee'], ['#3d6b14', '#a8d67a'], ['#8a3324', '#f3a797'], ['#8c2f86', '#eba6e4'], ['#4f5a22', '#c9d389']];
+const OTROS = [['#0A7585', '#6FD6E6'], ['#5B7300', '#C3DC5A'], ['#8A5527', '#E8B88A'], ['#9A2FB0', '#E9A0F7'], ['#4A6078', '#B0C4DA']];
+
+// Blanca si contrasta al menos 4,5:1 con el fondo; si no, oscura.
+function letraSobre(fondo) {
+  const [r, g, b] = [1, 3, 5].map(i => parseInt(fondo.slice(i, i + 2), 16) / 255).map(v => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+  return 1.05 / (0.2126 * r + 0.7152 * g + 0.0722 * b + 0.05) >= 4.5 ? '#fff' : '#171B20';
+}
 
 function colorear(el, categoria) {
   const clave = normal(categoria);
@@ -70,6 +77,8 @@ function colorear(el, categoria) {
   }
   const [claro, oscuro] = color ?? ['#4c525c', '#b4bdcb'];
   el.style.setProperty('--c', `light-dark(${claro}, ${oscuro})`);
+  el.style.setProperty('--relleno', claro);
+  el.style.setProperty('--letra', letraSobre(claro));
   return el;
 }
 
@@ -82,9 +91,10 @@ const estado = {
   vista: parametros.get('vista') === 'lista' ? 'lista' : 'mes',
   categorias: new Map(parametros.getAll('categoria').filter(c => c.trim()).map(c => [normal(c), c.trim()])),
   actividades: [],
-  noLectivos: {},
+  cierres: null,
   cargado: false,
   ultima: 0,
+  abierta: null,
 };
 // Una web que incrusta la agenda con una categoría concreta muestra solo esa.
 const filtroFijo = incrustada && estado.categorias.size > 0;
@@ -98,6 +108,7 @@ const visibles = () => (estado.categorias.size
   : estado.actividades);
 const delDia = (lista, dia) => lista.filter(ev => ev.dia <= dia && ev.hasta >= dia)
   .sort((a, b) => a.hora.localeCompare(b.hora));
+const cerrado = dia => estaCerrado(dia, estado.cierres);
 const delMes = (lista, mes) => lista.filter(ev => ev.dia.slice(0, 7) <= mes && ev.hasta.slice(0, 7) >= mes);
 
 function direccion(base = location.href) {
@@ -108,6 +119,8 @@ function direccion(base = location.href) {
   if (estado.dia !== estado.hoy) q.set('dia', estado.dia);
   if (estado.vista === 'lista') q.set('vista', 'lista');
   for (const nombre of estado.categorias.values()) q.append('categoria', nombre);
+  if (estado.abierta && base === location.href) { q.set('dia', estado.abierta.dia); q.set('actividad', claveDe(estado.abierta.titulo)); }
+  else if (pedida && base === location.href) q.set('actividad', pedida);
   url.search = q;
   return url.href;
 }
@@ -123,8 +136,7 @@ function conEnlaces(texto) {
 
 function descargarIcs(ev) {
   const url = URL.createObjectURL(new Blob([archivoIcs(ev)], { type: 'text/calendar;charset=utf-8' }));
-  const nombre = normal(ev.titulo).replace(/[^a-z\d]+/g, '-').replace(/^-|-$/g, '').slice(0, 60) || 'actividad';
-  h('a', { href: url, download: `${nombre}.ics` }).click();
+  h('a', { href: url, download: `${claveDe(ev.titulo)}.ics` }).click();
   setTimeout(() => URL.revokeObjectURL(url), 10000);
 }
 
@@ -134,16 +146,79 @@ function ficha(ev, nivel) {
     h('div', { class: 'ficha-alto' },
       h('span', { class: 'hora' }, horario(ev)),
       ev.categoria && colorear(h('span', { class: 'etiqueta' }, ev.categoria), ev.categoria)),
-    h(nivel, {}, ev.titulo),
-    ev.hasta !== ev.dia && h('p', { class: 'tramo' }, `Del ${numero(ev.dia)} de ${mesLargo(ev.dia)} al ${numero(ev.hasta)} de ${mesLargo(ev.hasta)}`),
+    h(nivel, {}, h('button', { type: 'button', class: 'abrir', 'aria-haspopup': 'dialog', onclick: e => abrir(ev, e) }, ev.titulo)),
+    ev.hasta !== ev.dia && h('p', {}, tramo(ev)),
     ev.lugar && h('p', { class: 'lugar' }, icono('lugar'), h('span', {}, ev.lugar)),
     ev.descripcion && h('p', { class: 'descripcion' }, conEnlaces(ev.descripcion)),
     ev.enlace && h('p', {}, h('a', { href: ev.enlace, target: '_blank', rel: 'noopener', 'aria-label': `Más información sobre ${ev.titulo}` }, 'Más información')),
-    !pasada && h('details', { class: 'anadir' },
-      h('summary', {}, icono('anadir'), 'Añadir al calendario'),
+    h('button', { type: 'button', class: 'accion', 'aria-haspopup': 'dialog', 'aria-label': `${pasada ? 'Compartir' : 'Añadir o compartir'}: ${ev.titulo}`, onclick: e => abrir(ev, e) },
+      icono('compartir'), pasada ? 'Compartir' : 'Añadir o compartir'));
+}
+
+/* ---------- Ventana de una actividad ---------- */
+
+const tramo = ev => `Del ${numero(ev.dia)} de ${mesLargo(ev.dia)} al ${numero(ev.hasta)} de ${mesLargo(ev.hasta)}`;
+const cuando = ev => [ev.hasta === ev.dia ? nombreDia(ev.dia) : tramo(ev), ev.hora && horario(ev)].filter(Boolean).join(', ');
+
+// El enlace compartido lleva siempre a la agenda completa, también desde una web que la incrusta.
+const enlaceDe = ev => new URL(rutaActividad(ev), new URL('./', location.href)).href;
+
+const ventana = h('dialog', { class: 'ventana', id: 'actividad', 'aria-labelledby': 'actividadTitulo' });
+document.body.append(ventana);
+
+function abrir(ev, evento) {
+  const url = enlaceDe(ev);
+  const texto = [ev.titulo, cuando(ev), ev.lugar].filter(Boolean).join('\n');
+  const copiar = h('button', { type: 'button', class: 'boton' }, icono('enlace'), h('span', { role: 'status' }, 'Copiar enlace'));
+  copiar.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(url);
+      copiar.replaceChildren(icono('hecho'), h('span', { role: 'status' }, 'Enlace copiado'));
+    } catch {
+      // Una web que incrusta la agenda puede impedir copiar: el enlace queda a la vista y seleccionado.
+      const campo = h('input', { class: 'campo', readonly: true, value: url, 'aria-label': 'Enlace a esta actividad' });
+      copiar.replaceWith(campo);
+      campo.select();
+    }
+  });
+  ventana.replaceChildren(
+    h('div', { class: 'ventana-alto' },
+      ev.categoria ? colorear(h('span', { class: 'etiqueta' }, ev.categoria), ev.categoria) : h('span'),
+      h('button', { type: 'button', class: 'boton icono cerrar', 'aria-label': 'Cerrar', onclick: () => ventana.close() }, icono('cerrar'))),
+    h('div', { class: 'ventana-cuerpo' },
+      h('h2', { id: 'actividadTitulo', tabindex: '-1', autofocus: true }, ev.titulo),
+      h('p', { class: 'dato' }, icono('reloj'), h('span', {}, cuando(ev), !ev.hora && ev.hasta === ev.dia && ', todo el día')),
+      ev.lugar && h('p', { class: 'dato' }, icono('lugar'), h('span', {}, ev.lugar)),
+      ev.descripcion && h('p', { class: 'descripcion' }, conEnlaces(ev.descripcion)),
+      ev.enlace && h('p', {}, h('a', { href: ev.enlace, target: '_blank', rel: 'noopener' }, 'Más información')),
+      h('h3', {}, 'Compartir'),
       h('div', { class: 'opciones' },
+        h('a', { class: 'boton', href: `https://wa.me/?${new URLSearchParams({ text: `${texto}\n${url}` })}`, target: '_blank', rel: 'noopener' }, 'WhatsApp'),
+        h('a', { class: 'boton', href: `mailto:?subject=${encodeURIComponent(ev.titulo)}&body=${encodeURIComponent(`${texto}\n\n${url}`)}` }, 'Correo'),
+        copiar,
+        navigator.share && h('button', { type: 'button', class: 'boton', onclick: () => navigator.share({ title: ev.titulo, text: texto, url }).catch(() => {}) }, icono('compartir'), 'Más opciones')),
+      ev.hasta >= estado.hoy && h('h3', {}, 'Añadir a mi calendario'),
+      ev.hasta >= estado.hoy && h('div', { class: 'opciones' },
         h('a', { class: 'boton', href: enlaceGoogle(ev), target: '_blank', rel: 'noopener' }, 'Google Calendar'),
         h('button', { type: 'button', class: 'boton', onclick: () => descargarIcs(ev) }, 'Apple, Outlook y otros'))));
+  estado.abierta = ev;
+  if (!ventana.open) ventana.showModal();
+  // Dentro de otra web el marco mide lo que la agenda entera: la ventana se abre junto al clic, no en su centro.
+  if (incrustada && evento) {
+    const y = evento.clientY || evento.currentTarget?.getBoundingClientRect().top || 0;
+    ventana.style.marginTop = `${Math.max(12, Math.min(y - 80, innerHeight - ventana.offsetHeight - 12))}px`;
+  }
+  guardarDireccion();
+}
+
+// Enlace compartido: abre su actividad. Si ha cambiado de título o de fecha, se queda en su día.
+let pedida = parametros.get('actividad');
+function abrirPedida(definitivo) {
+  if (!pedida) return;
+  const ev = buscarActividad(estado.actividades, estado.dia, pedida);
+  if (ev || definitivo) pedida = null;
+  if (ev) abrir(ev);
+  else if (definitivo) anunciar('Esa actividad ha cambiado o ya no está en la agenda');
 }
 
 function botonCompartir() {
@@ -188,39 +263,67 @@ function pintarFiltros() {
   if (foco !== null) [...caja.children].find(b => b.dataset.clave === foco)?.focus();
 }
 
+const actividadDe = new WeakMap();
 function pintarCalendario(lista) {
   const caja = $('calendario');
   const teniaFoco = caja.contains(document.activeElement);
   const semanas = semanasDelMes(estado.mes);
-  const finde = semanas.some(s => delDia(lista, s[5]).length || delDia(lista, s[6]).length);
-  // La Facultad cierra en fin de semana: esas columnas se estrechan si están vacías.
+  // La Facultad cierra en fin de semana: esas columnas se estrechan si no empieza nada en ellas.
+  const finde = semanas.some(s => lista.some(ev => ev.dia === s[5] || ev.dia === s[6]));
   caja.classList.toggle('finde-vacio', !finde);
 
-  const celda = dia => {
+  const pulsable = (ev, el) => { actividadDe.set(el, ev); return colorear(el, ev.categoria); };
+  const celda = (dia, columna, tramos, semana) => {
     const eventos = delDia(lista, dia);
+    const sueltos = eventos.filter(ev => ev.hasta === ev.dia);
+    // Hueco para las barras de varios días, que se dibujan encima de la semana.
+    const niveles = Math.max(0, ...tramos.filter(t => t.desde <= columna && t.hasta >= columna).map(t => t.nivel + 1));
+    const libres = MAX_POR_DIA - niveles;
+    const barras = tramos.filter(t => t.desde <= columna && t.hasta >= columna).length;
+    const ocultos = eventos.length - sueltos.length - barras;
     const fuera = !dia.startsWith(estado.mes);
-    const noLectivo = dia in estado.noLectivos;
-    const motivo = noLectivo ? estado.noLectivos[dia] || 'No lectivo' : '';
-    const clases = ['dia', fuera && 'fuera', dia === estado.hoy && 'hoy', dia < estado.hoy && 'pasado', (noLectivo || diaSemana(dia) > 4) && 'cerrado', noLectivo && 'festivo'];
-    const corta = eventos.length > MAX_POR_DIA ? MAX_POR_DIA - 1 : MAX_POR_DIA;
-    const descripcion = [nombreDia(dia), noLectivo && `día no lectivo${estado.noLectivos[dia] ? `: ${estado.noLectivos[dia]}` : ''}`, eventos.length && cuantas(eventos.length)]
+    const cierra = cerrado(dia);
+    const clases = ['dia', fuera && 'fuera', dia === estado.hoy && 'hoy', dia < estado.hoy && 'pasado', (cierra || diaSemana(dia) > 4) && 'cerrado', cierra && 'festivo'];
+    const corta = sueltos.length + ocultos > libres ? libres - 1 : libres;
+    const resto = Math.max(0, sueltos.length - corta) + ocultos;
+    const descripcion = [nombreDia(dia), cierra && 'Facultad cerrada', eventos.length && cuantas(eventos.length)]
       .filter(Boolean).join(', ') + (eventos.length ? `: ${eventos.map(ev => `${horario(ev)} ${ev.titulo}`).join('; ')}` : '');
-    return h('div', { role: 'gridcell', 'aria-selected': String(dia === estado.dia) },
+    const contenido = h('div', { class: 'contenido', 'aria-hidden': 'true' });
+    contenido.style.setProperty('--niveles', niveles);
+    const caja = h('div', { role: 'gridcell', 'aria-selected': String(dia === estado.dia) },
       h('button', {
         type: 'button', class: clases.filter(Boolean).join(' '), 'data-dia': dia, 'aria-label': descripcion,
         tabindex: dia === estado.dia ? '0' : '-1', 'aria-current': dia === estado.hoy && 'date',
       },
-      h('span', { class: 'numero' }, String(numero(dia))),
-      // En un periodo de varios días, el motivo se escribe al empezar y cada lunes.
-      motivo && (diaSemana(dia) === 0 || estado.noLectivos[sumarDias(dia, -1)] !== estado.noLectivos[dia]) && h('span', { class: 'motivo' }, motivo),
-      eventos.slice(0, corta).map(ev => colorear(h('span', { class: 'evento' }, h('span', {}, ev.hora && h('b', {}, ev.hora), ev.hora && ' ', ev.titulo)), ev.categoria)),
-      eventos.length > corta && h('span', { class: 'mas' }, `y ${eventos.length - corta} más`),
-      eventos.length && h('span', { class: 'puntos' }, eventos.slice(0, 4).map(ev => colorear(h('i'), ev.categoria)))));
+      h('span', { class: 'numero' }, String(numero(dia)))), contenido);
+    // Lo que se ve dentro del día. El botón de debajo lo selecciona; pulsar una actividad la abre.
+    contenido.append(...[
+      // En un cierre de varios días se escribe una vez por semana.
+      cierra && (columna === 0 || !cerrado(semana[columna - 1])) && h('span', { class: 'motivo' }, 'Facultad cerrada'),
+      ...sueltos.slice(0, corta).map(ev => pulsable(ev, h('span', { class: 'evento' }, h('span', {}, ev.hora && h('b', {}, ev.hora), ev.hora && ' ', ev.titulo)))),
+      resto > 0 && h('span', { class: 'mas' }, `y ${resto} más`),
+      sueltos.length && h('span', { class: 'puntos' }, sueltos.slice(0, 4).map(ev => colorear(h('i'), ev.categoria))),
+    ].filter(Boolean));
+    caja.style.gridColumn = String(columna + 1);
+    return caja;
+  };
+
+  // Las barras son solo visuales: cada día ya dice en su etiqueta lo que hay.
+  const barra = ({ ev, desde, hasta, nivel, empieza, acaba }) => {
+    const el = pulsable(ev, h('span', { class: ['franja', empieza && 'empieza', acaba && 'acaba'].filter(Boolean).join(' '), 'aria-hidden': 'true' },
+      h('span', {}, empieza && ev.hora && h('b', {}, ev.hora), empieza && ev.hora && ' ', ev.titulo)));
+    el.style.gridColumn = `${desde + 1} / ${hasta + 2}`;
+    el.style.setProperty('--nivel', nivel);
+    return el;
+  };
+  const fila = semana => {
+    const tramos = tramosDeSemana(lista, semana).filter(t => t.nivel < MAX_TRAMOS);
+    return h('div', { role: 'row', class: 'fila' }, semana.map((dia, i) => celda(dia, i, tramos, semana)), tramos.map(barra));
   };
 
   caja.replaceChildren(
     h('div', { role: 'row', class: 'fila dias' }, semanas[0].map(d => h('div', { role: 'columnheader', 'aria-label': semanaLargo(d) }, mayuscula(semanaCorto(d).replace('.', ''))))),
-    ...semanas.map(s => h('div', { role: 'row', class: 'fila' }, s.map(celda))));
+    ...semanas.map(fila));
   if (teniaFoco) caja.querySelector('[tabindex="0"]')?.focus({ preventScroll: true });
 }
 
@@ -242,18 +345,17 @@ function pintarPanel(lista) {
   const { hora } = enGranada();
   const proximas = lista.filter(ev => ev.dia !== estado.dia
     && (ev.dia > estado.hoy || (ev.dia === estado.hoy && (!ev.hora || (ev.fin || ev.hora) >= hora)))).slice(0, MAX_PROXIMAS);
-  const motivo = estado.dia in estado.noLectivos ? `Día no lectivo${estado.noLectivos[estado.dia] ? `: ${estado.noLectivos[estado.dia]}` : ''}` : '';
 
   panel.replaceChildren(
     h('section', { 'aria-labelledby': 'panelDia' },
       h('div', { class: 'panel-alto' }, h('h2', { id: 'panelDia' }, nombreDia(estado.dia)), botonCompartir()),
-      motivo && h('p', { class: 'no-lectivo' }, motivo),
+      cerrado(estado.dia) && h('p', { class: 'no-lectivo' }, 'Facultad cerrada'),
       eventos.length ? eventos.map(ev => ficha(ev, 'h3'))
         : h('p', { class: 'nada' }, estado.categorias.size ? 'No hay actividades de esta selección.' : 'No hay actividades.')),
     proximas.length ? h('section', { class: 'proximas', 'aria-labelledby': 'panelProximas' },
       h('h2', { id: 'panelProximas' }, 'Próximas actividades'),
       h('ul', {}, proximas.map(ev => h('li', {},
-        colorear(h('button', { type: 'button', onclick: () => irA(ev.dia, true) },
+        colorear(h('button', { type: 'button', 'aria-haspopup': 'dialog', onclick: e => { const y = e.clientY; irA(ev.dia); abrir(ev, { clientY: y }); } },
           h('span', { class: 'cuando' }, h('b', {}, String(numero(ev.dia))), ' ', formato({ month: 'short' })(ev.dia).replace('.', '')),
           h('span', { class: 'que' }, h('strong', {}, ev.titulo), ' ', h('span', {}, [mayuscula(semanaLargo(ev.dia)), ev.hora].filter(Boolean).join(', ')))), ev.categoria))))) : '');
 }
@@ -286,6 +388,10 @@ function pintar() {
   if (enLista) pintarLista(lista);
   else { pintarCalendario(lista); pintarPanel(lista); }
   $('completa').href = direccion(new URL('./', location.href).href);
+  guardarDireccion();
+}
+
+function guardarDireccion() {
   try { history.replaceState(null, '', direccion()); } catch { /* Algunos navegadores limitan los cambios seguidos. */ }
 }
 
@@ -331,8 +437,14 @@ $('filtros').addEventListener('click', ev => {
 });
 
 $('calendario').addEventListener('click', ev => {
-  const boton = ev.target.closest('.dia');
+  const boton = document.elementsFromPoint(ev.clientX, ev.clientY).find(el => el.matches('.dia')) ?? ev.target.closest('.dia');
   if (!boton) return;
+  const actividad = actividadDe.get(ev.target.closest('.evento, .franja'));
+  if (actividad) {
+    irA(boton.dataset.dia);
+    abrir(actividad, ev);
+    return;
+  }
   irA(boton.dataset.dia);
   // En pantallas estrechas el detalle queda debajo: se acerca lo justo para verlo.
   if (!incrustada && matchMedia('(max-width: 60.99rem)').matches) {
@@ -357,6 +469,14 @@ $('calendario').addEventListener('keydown', ev => {
   ev.preventDefault();
   irA(destino(), true);
 });
+
+ventana.addEventListener('close', () => {
+  estado.abierta = null;
+  guardarDireccion();
+  // Si la agenda se ha repintado mientras tanto, el foco vuelve al día elegido.
+  if (document.activeElement?.matches('body, main')) $('calendario').querySelector('[tabindex="0"]')?.focus({ preventScroll: true });
+});
+ventana.addEventListener('click', ev => { if (ev.target === ev.currentTarget) ev.currentTarget.close(); });
 
 /* ---------- Suscripción ---------- */
 
@@ -407,6 +527,12 @@ async function descargar(direcciones) {
   throw error;
 }
 
+async function descargarCierres() {
+  const r = await fetch(CIERRES.url, { headers: { apikey: CIERRES.clave }, cache: 'no-store', credentials: 'omit', signal: AbortSignal.timeout(5000) });
+  if (!r.ok) throw new Error(`HTTP ${r.status}`);
+  return leerCierres(await r.json());
+}
+
 function leerCopia() {
   try {
     const copia = JSON.parse(localStorage.getItem(COPIA));
@@ -421,21 +547,22 @@ async function cargar() {
   $('reintentar').disabled = true;
   if (!estado.cargado) $('estado').textContent = 'Cargando actividades…';
   try {
-    const [filas, noLectivos] = await Promise.all([
+    const [filas, cierres] = await Promise.all([
       descargar(direccionesCsv(HOJA)),
-      descargar(direccionesNoLectivos(NO_LECTIVOS, HOJA)).then(leerNoLectivos).catch(() => null),
+      descargarCierres().catch(() => null),
     ]);
     const { actividades, descartadas } = leerActividades(filas);
     for (const { fila, motivo } of descartadas) console.warn(`Agenda: la fila ${fila} de la hoja no se muestra: ${motivo}.`);
     estado.actividades = actividades;
-    if (noLectivos) estado.noLectivos = noLectivos;
+    if (cierres) estado.cierres = cierres;
     estado.cargado = true;
     estado.ultima = Date.now();
     $('aviso').hidden = true;
     try {
-      localStorage.setItem(COPIA, JSON.stringify({ hoja: HOJA, fecha: estado.ultima, actividades, noLectivos: estado.noLectivos }));
+      localStorage.setItem(COPIA, JSON.stringify({ hoja: HOJA, fecha: estado.ultima, actividades, cierres: estado.cierres }));
     } catch { /* Sin almacenamiento, la agenda funciona igual. */ }
     pintar();
+    abrirPedida(true);
   } catch (e) {
     console.error('Agenda: no se ha podido leer la hoja.', e);
     const copia = estado.cargado && (estado.ultima || leerCopia()?.fecha);
@@ -481,9 +608,10 @@ if (incrustada && parent !== window) {
 const copia = leerCopia();
 if (copia) {
   estado.actividades = copia.actividades;
-  estado.noLectivos = copia.noLectivos ?? {};
+  estado.cierres = copia.cierres ?? null;
   estado.cargado = true;
 }
 pintar();
+abrirPedida(false);
 cargar();
 if (!incrustada) initDecemberEasterEgg();

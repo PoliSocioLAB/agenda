@@ -1,8 +1,8 @@
-/* Crea agenda.ics a partir de la hoja de Google. Lo ejecuta .github/workflows/calendario.yml.
-   Si la hoja no se puede leer, termina con error y no toca el archivo anterior. */
-import { readFile, writeFile } from 'node:fs/promises';
+/* Crea agenda.ics y la página de cada actividad (carpeta a/) a partir de la hoja de Google. Lo ejecuta .github/workflows/calendario.yml.
+   Si la hoja no se puede leer, termina con error y no toca los archivos anteriores. */
+import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { HOJA } from '../config.js';
-import { direccionesCsv, leerCsv, leerActividades, calendarioIcs } from '../datos.js';
+import { direccionesCsv, leerCsv, leerActividades, calendarioIcs, rutaActividad, paginaActividad } from '../datos.js';
 
 const ARCHIVO = new URL('../agenda.ics', import.meta.url);
 const NOMBRE = 'Agenda de la Facultad de Ciencias Políticas y Sociología (UGR)';
@@ -39,3 +39,21 @@ else {
   await writeFile(ARCHIVO, nuevo);
   console.log(`agenda.ics actualizado: ${actividades.length} actividades.`);
 }
+
+// Una página por actividad, para la vista previa al compartirla. Si dos coinciden en día y título, vale la primera.
+const RAIZ = new URL('../', import.meta.url);
+const base = (await readFile(new URL('index.html', RAIZ), 'utf8')).match(/rel="canonical" href="([^"]+)"/)[1];
+const paginas = new Map();
+for (const ev of actividades) if (!paginas.has(rutaActividad(ev))) paginas.set(rutaActividad(ev), paginaActividad(ev, base));
+let cambios = 0;
+for (const nombre of await readdir(new URL('a/', RAIZ)).catch(() => [])) {
+  if (/^\d{4}-\d{2}-\d{2}-/.test(nombre) && !paginas.has(`a/${nombre}/`)) { await rm(new URL(`a/${nombre}/`, RAIZ), { recursive: true }); cambios++; }
+}
+for (const [ruta, html] of paginas) {
+  const archivo = new URL(`${ruta}index.html`, RAIZ);
+  if (await readFile(archivo, 'utf8').catch(() => '') === html) continue;
+  await mkdir(new URL(ruta, RAIZ), { recursive: true });
+  await writeFile(archivo, html);
+  cambios++;
+}
+console.log(`Páginas de actividades: ${paginas.size}, ${cambios} con cambios.`);

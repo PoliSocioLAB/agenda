@@ -25,13 +25,16 @@ Tiene que estar compartida como **Cualquier persona con el enlace: Lector**.
 - Una fila sin título o con una fecha que no se entiende no se muestra. La consola del navegador indica qué fila es y por qué.
 - **Categorías:** los filtros muestran solo las que tienen actividades en el mes que se está viendo. Una categoría nueva funciona sin tocar la web; para elegir su color, añádela en `config.js`.
 - **Desplegable de categorías:** en la hoja, selecciona la columna Categoría desde la fila 2 y edítalo en *Datos > Validación de datos*.
-- **Días no lectivos:** crea en la misma hoja una pestaña llamada `No lectivos` con las columnas `Fecha`, `Motivo` y, si quieres, `Fecha fin`.
+- **Varios días:** con `Fecha fin`, la actividad se ve como una sola barra continua.
+- **Días de cierre:** se gestionan en el panel de `/reservas`, no en la hoja. La agenda lee sus fechas al abrirse, sin el motivo, y muestra «Facultad cerrada». No cuentan como actividades ni entran en `agenda.ics`. Si `/reservas` no responde, los calcula con las reglas generales (`cierraPorRegla`, en `datos.js`).
 
 ### Usar otra hoja
 
 Abre la pestaña de actividades, copia la dirección del navegador y pégala en `HOJA`, dentro de `config.js`.
 
 ## Enlaces directos
+
+Cada actividad tiene su enlace, por ejemplo `a/2026-12-23-juegos-de-mesa/`; se copia desde su ventana. Al compartirlo, WhatsApp y otras aplicaciones muestran su título, fecha, lugar y descripción. Esas páginas las crea la misma tarea que `agenda.ics`: una actividad nueva se abre bien desde el primer momento, pero su vista previa tarda unos minutos. Si después cambian el título o la fecha en la hoja, el enlace antiguo lleva solo al día.
 
 `?dia=2026-12-18`, `?vista=lista` y `?categoria=PoliSocioLAB` se pueden combinar. La dirección del navegador ya los incluye al moverse por la agenda.
 
@@ -82,12 +85,16 @@ Para gestores de contenidos que no permiten `<script>`. La altura es fija y, si 
 
 ## Archivos
 
+Al cambiar un `.js` o `styles.css`, sube el número de `?v=` en `index.html` y al principio de `agenda.js` (el mismo en todos). Así ningún navegador mezcla archivos viejos y nuevos; las pruebas comprueban que coinciden.
+
 | Archivo | Qué hace |
 | --- | --- |
 | `config.js` | Enlace a la hoja y colores de las categorías |
 | `datos.js` | Lee la hoja e interpreta fechas, horas y columnas |
 | `agenda.js` | Dibuja la agenda |
 | `scripts/generar-ics.mjs` | Crea `agenda.ics` a partir de la hoja. `agenda.ics` no se edita a mano |
+| `a/` | Una página por actividad, para la vista previa al compartirla. La crea `generar-ics.mjs`; no se edita a mano |
+| `abrir.js`, `404.html` | Llevan de esas páginas a la agenda, también si la actividad es nueva o ha cambiado |
 | `styles.css` | Diseño, con los mismos colores y letra que `/reservas/` |
 | `theme.js` | Tema claro u oscuro, compartido con la portada y `/reservas/` |
 | `nevada.js` | Nieve de la cabecera en diciembre, igual que en `/reservas/` |

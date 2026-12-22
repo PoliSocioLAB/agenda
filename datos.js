@@ -32,13 +32,6 @@ export function direccionesCsv(enlace) {
   ];
 }
 
-export function direccionesNoLectivos(valor, hoja) {
-  if (!valor) return [];
-  if (/^https?:/.test(valor)) return direccionesCsv(valor);
-  const id = hoja.match(/\/spreadsheets\/d\/(?!e\/)([\w-]+)/)?.[1];
-  return id ? direccionesCsv(`https://docs.google.com/spreadsheets/d/${id}/?sheet=${encodeURIComponent(valor)}`) : [];
-}
-
 /* ---------- Celdas ---------- */
 
 export function leerCsv(texto) {
@@ -112,7 +105,6 @@ const COLUMNAS = {
   categoria: ['categoria', 'tipo'],
   descripcion: ['descripcion', 'detalles', 'informacion'],
   enlace: ['enlace', 'url', 'web', 'link'],
-  motivo: ['motivo'],
 };
 
 function columnas(encabezados) {
@@ -151,20 +143,6 @@ export function leerActividades(filas) {
   });
   actividades.sort((a, b) => a.dia.localeCompare(b.dia) || a.hora.localeCompare(b.hora) || a.titulo.localeCompare(b.titulo, 'es'));
   return { actividades, descartadas };
-}
-
-// Devuelve { '2026-12-25': 'Navidad' }. Si la pestaña no existe, Google responde con
-// la primera de la hoja: la columna «Motivo» es lo que confirma que es la buena.
-export function leerNoLectivos(filas) {
-  const pos = columnas(filas[0] ?? []), dias = {};
-  if (pos.fecha < 0 || pos.motivo < 0) return dias;
-  for (const fila of filas.slice(1)) {
-    const desde = leerFecha(fila[pos.fecha]);
-    if (!desde) continue;
-    const hasta = leerFecha(fila[pos.hasta]) ?? desde;
-    for (let d = desde, n = 0; d <= hasta && n < 366; d = sumarDias(d, 1), n++) dias[d] = (fila[pos.motivo] ?? '').trim();
-  }
-  return dias;
 }
 
 /* ---------- Fechas ---------- */
@@ -288,4 +266,115 @@ function plegar(linea) {
     salida += c; largo += n;
   }
   return salida;
+}
+
+// Actividades de varios días en una semana: cada una ocupa un tramo de columnas y un nivel que no pisa a las demás.
+export function tramosDeSemana(lista, semana) {
+  const ocupado = [];
+  return lista
+    .filter(ev => ev.hasta > ev.dia && ev.dia <= semana[6] && ev.hasta >= semana[0])
+    .sort((a, b) => a.dia.localeCompare(b.dia) || b.hasta.localeCompare(a.hasta))
+    .map(ev => {
+      const empieza = ev.dia >= semana[0];
+      const acaba = ev.hasta <= semana[6];
+      const desde = empieza ? semana.indexOf(ev.dia) : 0;
+      const hasta = acaba ? semana.indexOf(ev.hasta) : 6;
+      let nivel = ocupado.findIndex(ultima => ultima < desde);
+      if (nivel < 0) nivel = ocupado.length;
+      ocupado[nivel] = hasta;
+      return { ev, desde, hasta, nivel, empieza, acaba };
+    });
+}
+
+/* ---------- Días de cierre ---------- */
+
+// Festivos nacionales y andaluces. Con Granada, Navidad, Semana Santa y agosto, son las reglas de /reservas.
+const FESTIVOS = ['01-01', '01-06', '02-28', '05-01', '08-15', '10-12', '11-01', '12-06', '12-08', '12-25'];
+
+// Algoritmo gregoriano de Meeus/Jones/Butcher.
+export function domingoDePascua(anio) {
+  const a = anio % 19, b = Math.floor(anio / 100), c = anio % 100;
+  const g = Math.floor((b - Math.floor((b + 8) / 25) + 1) / 3);
+  const h = (19 * a + b - Math.floor(b / 4) - g + 15) % 30;
+  const l = (32 + 2 * (b % 4) + 2 * Math.floor(c / 4) - h - (c % 4)) % 7;
+  const n = h + l - 7 * Math.floor((a + 11 * h + 22 * l) / 451) + 114;
+  return `${anio}-${String(Math.floor(n / 31)).padStart(2, '0')}-${String((n % 31) + 1).padStart(2, '0')}`;
+}
+
+function cierraPorRegla(dia) {
+  const fecha = dia.slice(5), ayer = sumarDias(dia, -1).slice(5);
+  const pascua = domingoDePascua(Number(dia.slice(0, 4)));
+  return FESTIVOS.includes(fecha)
+    || (diaSemana(dia) === 0 && FESTIVOS.includes(ayer)) // En Andalucía, el festivo en domingo pasa al lunes.
+    || dia === sumarDias(pascua, 60) // Corpus
+    || fecha >= '12-24' || fecha <= '01-06'
+    || (dia >= sumarDias(pascua, -6) && dia <= sumarDias(pascua, 1))
+    || fecha.startsWith('08');
+}
+
+// `cierres` es la respuesta de /reservas: { from, to, dates }. Entre from y to manda ella; fuera de ahí,
+// o si no se ha podido leer, valen las reglas generales.
+export function estaCerrado(dia, cierres) {
+  if (cierres?.dates.includes(dia)) return true;
+  if (cierres?.from && dia >= cierres.from && dia <= cierres.to) return false;
+  return cierraPorRegla(dia);
+}
+
+// /reservas carga los festivos del año en curso y del siguiente; más allá pueden estar a medias.
+export function leerCierres(datos, anio = new Date().getFullYear()) {
+  const esDia = d => /^\d{4}-\d{2}-\d{2}$/.test(d);
+  if (!Array.isArray(datos?.dates)) throw new Error('Respuesta de cierres no válida');
+  const completo = esDia(datos.from) && esDia(datos.to);
+  return { from: completo ? datos.from : '', to: completo ? [datos.to, `${anio + 1}-12-31`].sort()[0] : '', dates: datos.dates.filter(esDia) };
+}
+
+/* ---------- Enlace de cada actividad ---------- */
+
+// «Juegos de mesa» → «juegos-de-mesa»: junto con el día, identifica la actividad en ?dia=…&actividad=…
+export const clave = titulo => normal(titulo).replace(/[^a-z\d]+/g, '-').replace(/^-|-$/g, '').slice(0, 60).replace(/-$/, '') || 'actividad';
+export const buscarActividad = (lista, dia, nombre) => lista.find(ev => ev.dia === dia && clave(ev.titulo) === nombre);
+
+// Dirección que se comparte. WhatsApp y otras aplicaciones leen su vista previa sin ejecutar la web,
+// así que scripts/generar-ics.mjs crea ahí una página con los datos de la actividad.
+export const rutaActividad = ev => `a/${ev.dia}-${clave(ev.titulo)}/`;
+
+const escapar = s => s.replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
+const fechaLarga = dia => new Intl.DateTimeFormat('es-ES', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
+  .format(aFecha(dia)).replace(', ', ' ').replace(/^./, c => c.toUpperCase());
+
+export function paginaActividad(ev, base) {
+  const cuando = ev.hasta === ev.dia ? fechaLarga(ev.dia) : `Del ${fechaLarga(ev.dia).toLowerCase()} al ${fechaLarga(ev.hasta).toLowerCase()}`;
+  const hora = ev.hora && `, ${ev.hora}${ev.fin ? `–${ev.fin}` : ''}`;
+  const entero = [`${cuando}${hora}`, ev.lugar, ev.descripcion.replace(/\s+/g, ' ')].filter(Boolean).join(' · ');
+  const resumen = escapar(entero.length > 250 ? `${entero.slice(0, 249).replace(/\s+\S*$/, '')}…` : entero);
+  const titulo = escapar(ev.titulo);
+  const destino = escapar(`../../?${new URLSearchParams({ dia: ev.dia, actividad: clave(ev.titulo) })}`);
+  return `<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="robots" content="noindex">
+  <title>${titulo} | Agenda de la Facultad</title>
+  <meta name="description" content="${resumen}">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="es_ES">
+  <meta property="og:site_name" content="Agenda de la Facultad de Ciencias Políticas y Sociología (UGR)">
+  <meta property="og:url" content="${base}${rutaActividad(ev)}">
+  <meta property="og:title" content="${titulo}">
+  <meta property="og:description" content="${resumen}">
+  <meta property="og:image" content="${base}assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <script src="../../abrir.js"></script>
+</head>
+<body>
+  <h1>${titulo}</h1>
+  <p>${resumen}</p>
+  <p><a href="${destino}">Abrir en la agenda</a></p>
+</body>
+</html>
+`;
 }

@@ -1,8 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import {
-  direccionesCsv, direccionesNoLectivos, leerCsv, leerFecha, leerHoras, leerEnlace, leerActividades, leerNoLectivos,
-  sumarMeses, semanasDelMes, enGranada, enlaceGoogle, archivoIcs, calendarioIcs,
+  direccionesCsv, leerCsv, leerFecha, leerHoras, leerEnlace, leerActividades, leerCierres,
+  sumarMeses, semanasDelMes, tramosDeSemana, estaCerrado, clave, buscarActividad, rutaActividad, paginaActividad, enGranada, enlaceGoogle, archivoIcs, calendarioIcs,
 } from '../datos.js';
 
 const ID = '1zZVeGweexKYRFG7szEi3G7z0XXRGLNjSYb50ICkyX04';
@@ -17,8 +18,6 @@ test('enlaces de Google Sheets', () => {
   assert.match(direccionesCsv(`https://docs.google.com/spreadsheets/d/${ID}/edit?usp=sharing`)[0], /gid=0$/);
   assert.equal(direccionesCsv('https://docs.google.com/spreadsheets/d/e/2PACX-abc/pubhtml?gid=3&single=true')[0],
     'https://docs.google.com/spreadsheets/d/e/2PACX-abc/pub?gid=3&single=true&output=csv');
-  assert.match(direccionesNoLectivos('No lectivos', hoja)[0], /sheet=No%20lectivos$/);
-  assert.deepEqual(direccionesNoLectivos('', hoja), []);
 });
 
 test('fechas', () => {
@@ -55,8 +54,6 @@ test('columnas opcionales y reordenadas', () => {
 });
 
 test('días no lectivos', () => {
-  assert.deepEqual(leerNoLectivos(leerCsv('Fecha,Fecha fin,Motivo\n24/12/2026,25/12/2026,Navidad')), { '2026-12-24': 'Navidad', '2026-12-25': 'Navidad' });
-  assert.deepEqual(leerNoLectivos(leerCsv('Fecha,Hora,Título\n24/12/2026,,X')), {}, 'la pestaña no existe');
 });
 
 test('calendario', () => {
@@ -90,4 +87,53 @@ test('suscripción', () => {
   assert.match(ics, /X-WR-CALNAME:Agenda\\, UGR\r\n/);
   const antes = calendarioIcs(de('18/12/2026,12:00,Junta,A,'), 'x'), despues = calendarioIcs(de('18/12/2026,13:00,Junta,B,'), 'x');
   assert.deepEqual(uids(antes), uids(despues), 'cambiar hora o lugar conserva la actividad');
+});
+
+test('una actividad de varios días es un solo tramo por semana y no pisa a otra', () => {
+  const semana = ['2026-12-07', '2026-12-08', '2026-12-09', '2026-12-10', '2026-12-11', '2026-12-12', '2026-12-13'];
+  const ev = (dia, hasta) => ({ dia, hasta });
+  const t = tramosDeSemana([ev('2026-11-23', '2026-12-09'), ev('2026-12-08', '2026-12-15'), ev('2026-12-10', '2026-12-11'), ev('2026-12-10', '2026-12-10')], semana)
+    .map(({ desde, hasta, nivel, empieza, acaba }) => [desde, hasta, nivel, empieza, acaba]);
+  assert.deepEqual(t, [[0, 2, 0, false, true], [1, 6, 1, true, false], [3, 4, 0, true, true]]);
+});
+
+test('sin respuesta de /reservas, los cierres siguen sus reglas generales', () => {
+  for (const dia of ['2026-12-24', '2026-12-25', '2027-01-02', '2027-01-06', '2026-12-07', '2026-12-08', '2026-03-30', '2026-04-06', '2027-03-22', '2027-03-29', '2026-06-04', '2027-08-31']) assert.ok(estaCerrado(dia, null), dia);
+  for (const dia of ['2026-12-23', '2027-01-07', '2026-03-29', '2026-04-07', '2027-09-01']) assert.ok(!estaCerrado(dia, null), dia);
+});
+
+test('los cierres de /reservas mandan en los años que cubre', () => {
+  const cierres = leerCierres({ from: '2026-01-01', to: '2026-12-31', dates: ['2026-11-17', '2028-02-10'] });
+  assert.ok(estaCerrado('2026-11-17', cierres), 'añadido a mano');
+  assert.ok(!estaCerrado('2026-12-24', cierres), 'quitado en /reservas');
+  assert.ok(estaCerrado('2028-02-10', cierres), 'añadido fuera del periodo');
+  assert.ok(estaCerrado('2027-12-24', cierres), 'fuera del periodo valen las reglas');
+  assert.ok(estaCerrado('2026-12-24', leerCierres({ from: null, to: null, dates: [] })));
+  const aMedias = leerCierres({ from: '2026-01-01', to: '2028-12-31', dates: ['2028-04-10'] }, 2026);
+  assert.ok(estaCerrado('2028-10-12', aMedias), 'año cargado a medias: valen las reglas');
+  assert.ok(estaCerrado('2028-04-10', aMedias));
+  assert.ok(!estaCerrado('2027-12-24', aMedias));
+  assert.throws(() => leerCierres({ message: 'error' }));
+});
+
+test('cada actividad se encuentra por su día y su título', () => {
+  assert.equal(clave('Encuentro «Sures que se encuentran», edición 2'), 'encuentro-sures-que-se-encuentran-edicion-2');
+  const lista = [{ dia: '2026-12-11', titulo: 'Taller' }, { dia: '2026-12-18', titulo: 'Taller' }];
+  assert.equal(buscarActividad(lista, '2026-12-18', 'taller'), lista[1]);
+  assert.equal(buscarActividad(lista, '2026-12-19', 'taller'), undefined);
+});
+
+test('todos los archivos llevan la misma versión, para que el navegador no mezcle viejos y nuevos', () => {
+  const versiones = ['index.html', 'agenda.js'].flatMap(f => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8').match(/\.(?:js|css)\?v=\d+/g).map(v => v.split('=')[1]));
+  assert.equal(versiones.length, 7);
+  assert.equal(new Set(versiones).size, 1);
+});
+
+test('la página de una actividad lleva su propia vista previa', () => {
+  const ev = { dia: '2026-12-23', hasta: '2026-12-23', hora: '12:00', fin: '', titulo: 'Juegos "de" <mesa>', lugar: 'Hall', descripcion: 'Trae\ntu juego', enlace: '' };
+  const html = paginaActividad(ev, 'https://x.es/agenda/');
+  assert.equal(rutaActividad(ev), 'a/2026-12-23-juegos-de-mesa/');
+  assert.ok(html.includes('og:title" content="Juegos &#34;de&#34; &#60;mesa&#62;"'));
+  assert.ok(html.includes('og:description" content="Miércoles 23 de diciembre de 2026, 12:00 · Hall · Trae tu juego"'));
+  assert.ok(html.includes('og:url" content="https://x.es/agenda/a/2026-12-23-juegos-de-mesa/"'));
 });
