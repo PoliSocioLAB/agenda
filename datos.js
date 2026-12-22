@@ -161,13 +161,10 @@ export function sumarMeses(dia, n) {
 }
 export const diaSemana = dia => (aFecha(dia).getUTCDay() + 6) % 7; // lunes = 0
 
+// Siempre seis semanas, para que el calendario mida lo mismo todos los meses.
 export function semanasDelMes(mes) {
-  const primero = `${mes}-01`, ultimo = sumarDias(sumarMeses(primero, 1), -1);
-  const semanas = [];
-  for (let d = sumarDias(primero, -diaSemana(primero)); d <= ultimo; d = sumarDias(d, 7)) {
-    semanas.push(Array.from({ length: 7 }, (_, i) => sumarDias(d, i)));
-  }
-  return semanas;
+  const primero = `${mes}-01`, lunes = sumarDias(primero, -diaSemana(primero));
+  return Array.from({ length: 6 }, (_, s) => Array.from({ length: 7 }, (_, i) => sumarDias(lunes, s * 7 + i)));
 }
 
 const partes = new Intl.DateTimeFormat('en-GB', {

@@ -1,15 +1,14 @@
-import { HOJA, CIERRES, COLORES } from './config.js?v=2';
+import { HOJA, CIERRES, COLORES } from './config.js?v=3';
 import {
   direccionesCsv, leerCsv, leerActividades, leerCierres,
   sumarDias, sumarMeses, diaSemana, semanasDelMes, tramosDeSemana, estaCerrado, aFecha, enGranada, normal, enlaceGoogle, archivoIcs, clave as claveDe, buscarActividad, rutaActividad,
-} from './datos.js?v=2';
-import { initDecemberEasterEgg } from './nevada.js?v=2';
+} from './datos.js?v=3';
+import { initDecemberEasterEgg } from './nevada.js?v=3';
 
 const COPIA = 'agenda-copia';
 const REFRESCO = 5 * 60 * 1000;
 const ESPERA = 12000;
-const MAX_POR_DIA = 3;
-const MAX_TRAMOS = 2;
+const MAX_EN_PAPEL = 3;
 const MAX_PROXIMAS = 4;
 
 const $ = id => document.getElementById(id);
@@ -88,7 +87,7 @@ const estado = {
   hoy: enGranada().dia,
   dia: '',
   mes: '',
-  vista: parametros.get('vista') === 'lista' ? 'lista' : 'mes',
+  vista: '',
   categorias: new Map(parametros.getAll('categoria').filter(c => c.trim()).map(c => [normal(c), c.trim()])),
   actividades: [],
   cierres: null,
@@ -96,6 +95,11 @@ const estado = {
   ultima: 0,
   abierta: null,
 };
+// En pantallas estrechas la agenda empieza en la lista, donde cada actividad se lee entera.
+const estrecha = matchMedia('(max-width: 44.99rem)');
+const vistaInicial = () => (estrecha.matches ? 'lista' : 'mes');
+let vistaElegida = ['mes', 'lista'].includes(parametros.get('vista'));
+estado.vista = vistaElegida ? parametros.get('vista') : vistaInicial();
 // Una web que incrusta la agenda con una categoría concreta muestra solo esa.
 const filtroFijo = incrustada && estado.categorias.size > 0;
 
@@ -117,7 +121,7 @@ function direccion(base = location.href) {
   const q = new URLSearchParams();
   if (incrustada && base === location.href) for (const k of ['incrustada', 'tema']) if (parametros.has(k)) q.set(k, parametros.get(k));
   if (estado.dia !== estado.hoy) q.set('dia', estado.dia);
-  if (estado.vista === 'lista') q.set('vista', 'lista');
+  if (estado.vista !== vistaInicial()) q.set('vista', estado.vista);
   for (const nombre of estado.categorias.values()) q.append('categoria', nombre);
   if (estado.abierta && base === location.href) { q.set('dia', estado.abierta.dia); q.set('actividad', claveDe(estado.abierta.titulo)); }
   else if (pedida && base === location.href) q.set('actividad', pedida);
@@ -157,7 +161,7 @@ function ficha(ev, nivel) {
 
 /* ---------- Ventana de una actividad ---------- */
 
-const tramo = ev => `Del ${numero(ev.dia)} de ${mesLargo(ev.dia)} al ${numero(ev.hasta)} de ${mesLargo(ev.hasta)}`;
+const tramo = ev => `Del ${numero(ev.dia)}${ev.dia.slice(0, 7) === ev.hasta.slice(0, 7) ? '' : ` de ${mesLargo(ev.dia)}`} al ${numero(ev.hasta)} de ${mesLargo(ev.hasta)}`;
 const cuando = ev => [ev.hasta === ev.dia ? nombreDia(ev.dia) : tramo(ev), ev.hora && horario(ev)].filter(Boolean).join(', ');
 
 // El enlace compartido lleva siempre a la agenda completa, también desde una web que la incrusta.
@@ -254,7 +258,9 @@ function pintarFiltros() {
   const claves = [...nombres.keys()].sort((a, b) => puesto(a) - puesto(b) || a.localeCompare(b));
   const caja = $('filtros');
   const foco = caja.contains(document.activeElement) ? document.activeElement.dataset.clave : null;
-  caja.hidden = filtroFijo || (claves.length < 2 && !estado.categorias.size);
+  // Sin nada que elegir se oculta, pero guarda su sitio para que el calendario no cambie de tamaño.
+  caja.hidden = filtroFijo;
+  caja.classList.toggle('sin-opciones', claves.length < 2 && !estado.categorias.size);
   caja.replaceChildren(
     h('button', { type: 'button', class: 'filtro', 'data-clave': '', 'aria-pressed': String(!estado.categorias.size) }, 'Todas'),
     ...claves.map(clave => colorear(
@@ -264,28 +270,42 @@ function pintarFiltros() {
 }
 
 const actividadDe = new WeakMap();
+
+// Todas las celdas miden lo mismo y cada actividad ocupa una línea. Aquí se calcula cuántas líneas
+// caben en un día; las medidas, en rem, salen de styles.css.
+let altoPintado = 0, imprimiendo = false;
+function lineasPorDia() {
+  if (imprimiendo) return MAX_EN_PAPEL;
+  const caja = $('calendario'), estilo = getComputedStyle(caja);
+  const [actividad, separacion, cabeza, borde, dias] = ['actividad', 'separacion', 'cabeza', 'borde', 'alto-dias'].map(v => parseFloat(estilo.getPropertyValue(`--${v}`)));
+  const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+  const semana = (caja.clientHeight / rem - dias) / 6 - 0.07;
+  return Math.max(1, Math.floor((semana - cabeza - 2 * borde + separacion) / actividad + 0.01));
+}
+
 function pintarCalendario(lista) {
   const caja = $('calendario');
   const teniaFoco = caja.contains(document.activeElement);
   const semanas = semanasDelMes(estado.mes);
-  // La Facultad cierra en fin de semana: esas columnas se estrechan si no empieza nada en ellas.
-  const finde = semanas.some(s => lista.some(ev => ev.dia === s[5] || ev.dia === s[6]));
-  caja.classList.toggle('finde-vacio', !finde);
+  altoPintado = imprimiendo ? 0 : caja.clientHeight;
+  const porDia = lineasPorDia(), maxTramos = Math.max(1, porDia - 1);
 
   const pulsable = (ev, el) => { actividadDe.set(el, ev); return colorear(el, ev.categoria); };
   const celda = (dia, columna, tramos, semana) => {
     const eventos = delDia(lista, dia);
     const sueltos = eventos.filter(ev => ev.hasta === ev.dia);
+    const cierra = cerrado(dia);
     // Hueco para las barras de varios días, que se dibujan encima de la semana.
     const niveles = Math.max(0, ...tramos.filter(t => t.desde <= columna && t.hasta >= columna).map(t => t.nivel + 1));
-    const libres = MAX_POR_DIA - niveles;
+    const avisa = cierra && (columna === 0 || !cerrado(semana[columna - 1]));
+    const libres = porDia - niveles - (avisa ? 1 : 0);
     const barras = tramos.filter(t => t.desde <= columna && t.hasta >= columna).length;
     const ocultos = eventos.length - sueltos.length - barras;
     const fuera = !dia.startsWith(estado.mes);
-    const cierra = cerrado(dia);
     const clases = ['dia', fuera && 'fuera', dia === estado.hoy && 'hoy', dia < estado.hoy && 'pasado', (cierra || diaSemana(dia) > 4) && 'cerrado', cierra && 'festivo'];
-    const corta = sueltos.length + ocultos > libres ? libres - 1 : libres;
-    const resto = Math.max(0, sueltos.length - corta) + ocultos;
+    const corta = sueltos.length + ocultos > libres ? Math.max(0, libres - 1) : libres;
+    const vistos = sueltos.slice(0, Math.max(0, corta));
+    const resto = Math.max(0, sueltos.length - vistos.length) + ocultos;
     const descripcion = [nombreDia(dia), cierra && 'Facultad cerrada', eventos.length && cuantas(eventos.length)]
       .filter(Boolean).join(', ') + (eventos.length ? `: ${eventos.map(ev => `${horario(ev)} ${ev.titulo}`).join('; ')}` : '');
     const contenido = h('div', { class: 'contenido', 'aria-hidden': 'true' });
@@ -299,10 +319,9 @@ function pintarCalendario(lista) {
     // Lo que se ve dentro del día. El botón de debajo lo selecciona; pulsar una actividad la abre.
     contenido.append(...[
       // En un cierre de varios días se escribe una vez por semana.
-      cierra && (columna === 0 || !cerrado(semana[columna - 1])) && h('span', { class: 'motivo' }, 'Facultad cerrada'),
-      ...sueltos.slice(0, corta).map(ev => pulsable(ev, h('span', { class: 'evento' }, h('span', {}, ev.hora && h('b', {}, ev.hora), ev.hora && ' ', ev.titulo)))),
+      avisa && h('span', { class: 'motivo' }, h('span', {}, 'Facultad '), 'cerrada'),
+      ...vistos.map(ev => pulsable(ev, h('span', { class: 'evento', title: `${horario(ev)}: ${ev.titulo}` }, ev.hora && h('b', {}, `${ev.hora} `), ev.titulo))),
       resto > 0 && h('span', { class: 'mas' }, `y ${resto} más`),
-      sueltos.length && h('span', { class: 'puntos' }, sueltos.slice(0, 4).map(ev => colorear(h('i'), ev.categoria))),
     ].filter(Boolean));
     caja.style.gridColumn = String(columna + 1);
     return caja;
@@ -310,14 +329,14 @@ function pintarCalendario(lista) {
 
   // Las barras son solo visuales: cada día ya dice en su etiqueta lo que hay.
   const barra = ({ ev, desde, hasta, nivel, empieza, acaba }) => {
-    const el = pulsable(ev, h('span', { class: ['franja', empieza && 'empieza', acaba && 'acaba'].filter(Boolean).join(' '), 'aria-hidden': 'true' },
-      h('span', {}, empieza && ev.hora && h('b', {}, ev.hora), empieza && ev.hora && ' ', ev.titulo)));
+    const el = pulsable(ev, h('span', { class: ['franja', empieza && 'empieza', acaba && 'acaba'].filter(Boolean).join(' '), 'aria-hidden': 'true', title: ev.titulo },
+      h('span', {}, empieza && ev.hora && h('b', {}, `${ev.hora} `), ev.titulo)));
     el.style.gridColumn = `${desde + 1} / ${hasta + 2}`;
     el.style.setProperty('--nivel', nivel);
     return el;
   };
   const fila = semana => {
-    const tramos = tramosDeSemana(lista, semana).filter(t => t.nivel < MAX_TRAMOS);
+    const tramos = tramosDeSemana(lista, semana).filter(t => t.nivel < maxTramos);
     return h('div', { role: 'row', class: 'fila' }, semana.map((dia, i) => celda(dia, i, tramos, semana)), tramos.map(barra));
   };
 
@@ -336,6 +355,8 @@ function sinActividades(texto) {
 
 function pintarPanel(lista) {
   const panel = $('panel');
+  if (panel.dataset.dia !== estado.dia) panel.scrollTop = 0;
+  panel.dataset.dia = estado.dia;
   if (!estado.cargado) {
     panel.replaceChildren(h('div', { class: 'panel-alto' }, h('h2', {}, nombreDia(estado.dia))),
       h('div', { class: 'esqueleto', 'aria-hidden': 'true' }, h('i'), h('i'), h('i')));
@@ -360,11 +381,55 @@ function pintarPanel(lista) {
           h('span', { class: 'que' }, h('strong', {}, ev.titulo), ' ', h('span', {}, [mayuscula(semanaLargo(ev.dia)), ev.hora].filter(Boolean).join(', ')))), ev.categoria))))) : '');
 }
 
+// Días de cierre seguidos que tocan el mes, enteros aunque empiecen antes o acaben después.
+function periodosCerrados(dias) {
+  const periodos = [];
+  for (const d of dias) {
+    if (!cerrado(d) || d <= periodos.at(-1)?.hasta) continue;
+    let dia = d, hasta = d;
+    while (cerrado(sumarDias(dia, -1))) dia = sumarDias(dia, -1);
+    while (cerrado(sumarDias(hasta, 1))) hasta = sumarDias(hasta, 1);
+    periodos.push({ dia, hasta });
+  }
+  return periodos;
+}
+
+// Lista para el móvil: primero lo que viene y después lo ya celebrado. Cada fila abre su ventana.
+function pintarBreve(caja, lista, dias) {
+  const deMes = delMes(lista, estado.mes);
+  const fecha = (dia, clase) => h('span', { class: clase }, h('span', {}, dia === estado.hoy ? 'hoy' : semanaCorto(dia).replace('.', '')), ' ', h('b', {}, String(numero(dia))));
+  const fila = ev => {
+    const varios = ev.hasta !== ev.dia;
+    // De lo que ya ha empezado importa hoy, no el día en que empezó.
+    const dia = varios && ev.dia < estado.hoy && ev.hasta >= estado.hoy ? estado.hoy : ev.dia;
+    return h('li', {}, colorear(h('button', { type: 'button', 'aria-haspopup': 'dialog', 'data-desde': ev.dia, 'data-hasta': ev.hasta, onclick: e => abrir(ev, e) },
+      fecha(dia, 'cuando'),
+      h('span', { class: 'que' }, h('strong', {}, ev.titulo), ' ',
+        h('span', {}, [varios ? tramo(ev) : horario(ev), ev.lugar].filter(Boolean).join(', ')))), ev.categoria));
+  };
+  const cierre = p => h('li', { class: 'cierre' }, fecha(p.dia < estado.hoy ? estado.hoy : p.dia, 'cuando'),
+    h('span', { class: 'que' }, h('strong', {}, 'Facultad cerrada'), ' ', h('span', {}, p.dia === p.hasta ? nombreDia(p.dia) : tramo(p))));
+  const bloque = (titulo, filas) => h('section', { class: 'breve proximas' }, titulo && h('h2', {}, titulo), h('ul', {}, filas));
+
+  const vienen = deMes.filter(ev => ev.hasta >= estado.hoy), pasadas = deMes.filter(ev => ev.hasta < estado.hoy);
+  const cierres = estado.categorias.size ? [] : periodosCerrados(dias).filter(p => p.hasta >= estado.hoy);
+  const orden = x => x.dia;
+  const filas = [...vienen.map(ev => [orden(ev), fila(ev)]), ...cierres.map(p => [orden(p), cierre(p)])]
+    .sort((a, b) => a[0].localeCompare(b[0])).map(([, el]) => el);
+  const esteMes = estado.hoy.startsWith(estado.mes);
+  caja.replaceChildren(...[
+    !vienen.length && (esteMes || !pasadas.length) && h('div', { class: 'jornada' }, sinActividades(esteMes && pasadas.length ? 'No quedan actividades este mes.' : `No hay actividades en ${mesLargo(`${estado.mes}-01`)} de ${estado.mes.slice(0, 4)}${estado.categorias.size ? ' de esta selección' : ''}.`)),
+    filas.length && bloque(esteMes && 'Próximamente', filas),
+    pasadas.length && bloque(esteMes && 'Ya celebradas', (esteMes ? pasadas.toReversed() : pasadas).map(fila)),
+  ].filter(Boolean));
+}
+
 function pintarLista(lista) {
   const caja = $('lista');
   const dias = semanasDelMes(estado.mes).flat().filter(d => d.startsWith(estado.mes));
   const conAlgo = dias.map(d => [d, delDia(lista, d).filter(ev => ev.dia === d || d === `${estado.mes}-01`)]).filter(([, e]) => e.length);
   if (!estado.cargado) { caja.replaceChildren(h('div', { class: 'esqueleto', 'aria-hidden': 'true' }, h('i'), h('i'), h('i'))); return; }
+  if (estrecha.matches && !imprimiendo) { pintarBreve(caja, lista, dias); return; }
   caja.replaceChildren(...(conAlgo.length
     ? conAlgo.map(([dia, eventos]) => h('section', { class: ['jornada', dia === estado.hoy && 'hoy'].filter(Boolean).join(' '), 'aria-label': nombreDia(dia) },
       h('h2', {}, nombreDia(dia), dia === estado.hoy && h('span', { class: 'marca-hoy' }, 'Hoy')),
@@ -424,8 +489,12 @@ $('anterior').addEventListener('click', () => cambiarMes(-1));
 $('siguiente').addEventListener('click', () => cambiarMes(1));
 $('hoy').addEventListener('click', () => irA(estado.hoy));
 for (const [id, vista] of [['vMes', 'mes'], ['vLista', 'lista']]) {
-  $(id).addEventListener('click', () => { estado.vista = vista; pintar(); });
+  $(id).addEventListener('click', () => { estado.vista = vista; vistaElegida = true; pintar(); });
 }
+estrecha.addEventListener('change', () => {
+  if (!vistaElegida) estado.vista = vistaInicial();
+  pintar();
+});
 
 $('filtros').addEventListener('click', ev => {
   const boton = ev.target.closest('button');
@@ -596,6 +665,16 @@ document.addEventListener('visibilitychange', () => {
   if (Date.now() - estado.ultima > REFRESCO) cargar();
 });
 
+// Al cambiar el alto disponible (ventana, avisos) cambia cuánto cabe en cada día.
+const reajustar = () => (estado.vista === 'lista' ? pintarLista : pintarCalendario)(visibles());
+{
+  new ResizeObserver(() => {
+    if (estado.vista === 'mes' && !imprimiendo && $('calendario').clientHeight !== altoPintado) reajustar();
+  }).observe($('calendario'));
+  addEventListener('beforeprint', () => { imprimiendo = true; reajustar(); });
+  addEventListener('afterprint', () => { imprimiendo = false; reajustar(); });
+}
+
 // La web que incrusta la agenda ajusta la altura del marco (embed.js).
 if (incrustada && parent !== window) {
   for (const a of document.querySelectorAll('a[href]')) a.target = '_blank';
@@ -613,5 +692,9 @@ if (copia) {
 }
 pintar();
 abrirPedida(false);
-cargar();
+const recordarDia = pedido && !pedida && estado.vista === 'lista' && estrecha.matches;
+cargar().then(() => {
+  // Enlace a un día: la lista empieza en él.
+  if (recordarDia) [...document.querySelectorAll('.breve button')].find(b => b.dataset.desde <= pedido && b.dataset.hasta >= pedido)?.scrollIntoView({ block: 'center' });
+});
 if (!incrustada) initDecemberEasterEgg();

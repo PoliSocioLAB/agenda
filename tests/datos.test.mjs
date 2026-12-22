@@ -60,7 +60,8 @@ test('calendario', () => {
   assert.equal(sumarMeses('2027-01-31', 1), '2027-02-28');
   assert.equal(sumarMeses('2026-12-15', 1), '2027-01-15');
   assert.equal(semanasDelMes('2026-12')[0][0], '2026-11-30');
-  assert.equal(semanasDelMes('2027-02').length, 4);
+  for (const mes of ['2027-02', '2026-08', '2026-12']) assert.equal(semanasDelMes(mes).length, 6, mes);
+  assert.equal(semanasDelMes('2026-08')[5][0], '2026-08-31');
   assert.equal(enGranada(new Date('2026-12-22T23:30:00Z')).dia, '2026-12-23');
 });
 

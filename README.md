@@ -38,6 +38,8 @@ Cada actividad tiene su enlace, por ejemplo `a/2026-12-23-juegos-de-mesa/`; se c
 
 `?dia=2026-12-18`, `?vista=lista` y `?categoria=PoliSocioLAB` se pueden combinar. La dirección del navegador ya los incluye al moverse por la agenda.
 
+El calendario tiene siempre seis semanas y celdas iguales, así que no cambia de tamaño al pasar de mes. En ordenador ocupa justo la pantalla. Cada actividad es una línea y, si no caben todas, «y N más» lleva al panel del día. En el móvil la agenda empieza en la lista: primero lo que viene y después lo ya celebrado.
+
 Al imprimir la página sale el mes en un A4 horizontal, o la lista si es la vista abierta.
 
 ## Suscripción desde el calendario
@@ -76,7 +78,7 @@ Para gestores de contenidos que no permiten `<script>`. La altura es fija y, si 
 
 | Opción | Valores | Por defecto |
 | --- | --- | --- |
-| `vista` | `mes`, `lista` | `mes` |
+| `vista` | `mes`, `lista` | `mes`; en pantallas estrechas, `lista` |
 | `tema` | `claro`, `oscuro`, `auto` (el del dispositivo) | `claro` |
 | `categoria` | Una categoría de la hoja: solo se muestran sus actividades | todas |
 
