@@ -161,6 +161,8 @@ export function sumarMeses(dia, n) {
 }
 export const diaSemana = dia => (aFecha(dia).getUTCDay() + 6) % 7; // lunes = 0
 
+export const semanaDe = dia => Array.from({ length: 7 }, (_, i) => sumarDias(dia, i - diaSemana(dia)));
+
 // Siempre seis semanas, para que el calendario mida lo mismo todos los meses.
 export function semanasDelMes(mes) {
   const primero = `${mes}-01`, lunes = sumarDias(primero, -diaSemana(primero));
@@ -265,22 +267,52 @@ function plegar(linea) {
   return salida;
 }
 
-// Actividades de varios días en una semana: cada una ocupa un tramo de columnas y un nivel que no pisa a las demás.
-export function tramosDeSemana(lista, semana) {
-  const ocupado = [];
+// Barras en una fila de días seguidos: cada una ocupa un tramo de columnas y un nivel que no pisa a las demás.
+// En el mes son las actividades de varios días; en la semana y el día, también las que no tienen hora.
+export function tramosDeSemana(lista, dias, esBarra = ev => ev.hasta > ev.dia) {
+  const ocupado = [], ultimo = dias.length - 1;
   return lista
-    .filter(ev => ev.hasta > ev.dia && ev.dia <= semana[6] && ev.hasta >= semana[0])
+    .filter(ev => esBarra(ev) && ev.dia <= dias[ultimo] && ev.hasta >= dias[0])
     .sort((a, b) => a.dia.localeCompare(b.dia) || b.hasta.localeCompare(a.hasta))
     .map(ev => {
-      const empieza = ev.dia >= semana[0];
-      const acaba = ev.hasta <= semana[6];
-      const desde = empieza ? semana.indexOf(ev.dia) : 0;
-      const hasta = acaba ? semana.indexOf(ev.hasta) : 6;
+      const empieza = ev.dia >= dias[0];
+      const acaba = ev.hasta <= dias[ultimo];
+      const desde = empieza ? dias.indexOf(ev.dia) : 0;
+      const hasta = acaba ? dias.indexOf(ev.hasta) : ultimo;
       let nivel = ocupado.findIndex(ultima => ultima < desde);
       if (nivel < 0) nivel = ocupado.length;
       ocupado[nivel] = hasta;
       return { ev, desde, hasta, nivel, empieza, acaba };
     });
+}
+
+const minutos = hora => Number(hora.slice(0, 2)) * 60 + Number(hora.slice(3));
+
+// Sitio de cada actividad de un día en la rejilla de horas, en minutos. Las que coinciden se reparten el ancho.
+// Sin hora de fin ocupan una hora; las que pasan de medianoche se cortan ahí.
+export function colocarPorHoras(lista) {
+  const sitios = [];
+  let grupo = [], finGrupo = 0;
+  const cerrarGrupo = () => {
+    const columnas = Math.max(...grupo.map(s => s.columna)) + 1;
+    for (const s of grupo) s.columnas = columnas;
+    grupo = [];
+  };
+  for (const ev of lista.filter(e => e.hora).sort((a, b) => a.hora.localeCompare(b.hora))) {
+    const inicio = minutos(ev.hora);
+    const acaba = !ev.fin ? inicio + 60 : ev.fin > ev.hora ? minutos(ev.fin) : 1440;
+    const fin = Math.min(1440, Math.max(acaba, inicio + 30));
+    if (grupo.length && inicio >= finGrupo) { cerrarGrupo(); finGrupo = 0; }
+    const ocupadas = grupo.filter(s => s.fin > inicio).map(s => s.columna);
+    let columna = 0;
+    while (ocupadas.includes(columna)) columna++;
+    const sitio = { ev, inicio, fin, columna, columnas: 1 };
+    grupo.push(sitio);
+    sitios.push(sitio);
+    finGrupo = Math.max(finGrupo, fin);
+  }
+  if (grupo.length) cerrarGrupo();
+  return sitios;
 }
 
 /* ---------- Días de cierre ---------- */

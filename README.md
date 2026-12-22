@@ -40,7 +40,9 @@ Cada actividad tiene su enlace, por ejemplo `a/2026-12-23-juegos-de-mesa/`; se c
 
 El calendario tiene siempre seis semanas y celdas iguales, así que no cambia de tamaño al pasar de mes. En ordenador ocupa justo la pantalla. Cada actividad es una línea y, si no caben todas, «y N más» lleva al panel del día. En el móvil la agenda empieza en la lista: primero lo que viene y después lo ya celebrado.
 
-Al imprimir la página sale el mes en un A4 horizontal, o la lista si es la vista abierta.
+Al imprimir la página sale la vista abierta: el mes, la semana o el día en un A4 horizontal, o la lista.
+
+Las vistas de semana y día colocan las actividades por horas, de 8:00 a 21:00; si alguna queda fuera, se amplían. Sin «Hora fin» en la hoja, la actividad ocupa una hora y solo se escribe la de inicio.
 
 ## Suscripción desde el calendario
 
@@ -78,7 +80,7 @@ Para gestores de contenidos que no permiten `<script>`. La altura es fija y, si 
 
 | Opción | Valores | Por defecto |
 | --- | --- | --- |
-| `vista` | `mes`, `lista` | `mes`; en pantallas estrechas, `lista` |
+| `vista` | `dia`, `semana`, `mes`, `lista` | `mes`; en pantallas estrechas, `lista` |
 | `tema` | `claro`, `oscuro`, `auto` (el del dispositivo) | `claro` |
 | `categoria` | Una categoría de la hoja: solo se muestran sus actividades | todas |
 

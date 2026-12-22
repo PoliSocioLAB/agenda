@@ -118,8 +118,8 @@ svg { width: 1.125rem; height: 1.125rem; flex: none; fill: none; stroke: current
 main { flex: 1; width: 100%; padding: 0.75rem var(--lado) 2rem; }
 /* Encima del calendario, en una línea: qué mes, qué categorías y qué vista */
 .mando { display: flex; align-items: center; gap: 0.6rem 1rem; margin-bottom: 0.75rem; }
-/* El ancho del mes más largo, para que las flechas no se muevan al pasar de uno a otro. */
-h1 { min-width: 13.6rem; font-size: 1.625rem; font-weight: 800; line-height: 1.2; letter-spacing: -0.03em; white-space: nowrap; }
+/* El ancho del periodo más largo, para que las flechas no se muevan al pasar de uno a otro. */
+h1 { min-width: 15.4rem; font-size: 1.625rem; font-weight: 800; line-height: 1.2; letter-spacing: -0.03em; white-space: nowrap; }
 .grupo { display: flex; flex: none; align-items: center; gap: 0.35rem; }
 .grupo .boton { min-height: 2.375rem; }
 .grupo .icono { width: 2.375rem; }
@@ -230,6 +230,40 @@ h1 { min-width: 13.6rem; font-size: 1.625rem; font-weight: 800; line-height: 1.2
   .franja.acaba { margin-right: 0.25rem; border-start-end-radius: 4px; border-end-end-radius: 4px; }
 }
 
+/* Semana y día: una columna por día y una rejilla de horas */
+.horario { --reloj: 3.5rem; --hora: 3.25rem; display: flex; flex-direction: column; overflow: hidden; background: var(--hoja); border: 1px solid var(--linea); border-radius: 8px; }
+.rejilla { display: grid; grid-template-columns: var(--reloj) repeat(var(--dias), minmax(0, 1fr)); }
+.horario-alto { flex: none; position: sticky; top: 0; z-index: 2; background: var(--hoja); border-bottom: 1px solid var(--linea); }
+.dias-alto { background: var(--hoja-2); }
+.jornada-alto { display: flex; align-items: center; gap: 0.35rem; min-height: 2.5rem; padding: 0.15rem 0.5rem; border: 0; border-left: 1px solid var(--linea-2); background: none; transition: background-color 150ms; }
+.jornada-alto > :first-child { color: var(--suave); font-size: 0.75rem; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; }
+.jornada-alto .numero { width: 1.75rem; height: 1.75rem; font-size: 1rem; }
+.jornada-alto:hover { background: var(--marca-fondo); }
+.jornada-alto:focus-visible { outline-offset: -3px; border-radius: 4px; }
+.jornada-alto.elegido { background: var(--marca-fondo); box-shadow: inset 0 -2px 0 var(--marca-tinta); }
+/* Sitio para dos barras aunque no haya ninguna, para que las horas no salten de una semana a otra. */
+.todo-el-dia { grid-template-rows: repeat(2, 1.375rem); grid-auto-rows: 1.375rem; row-gap: 0.15rem; padding-block: 0.2rem; border-top: 1px solid var(--linea-2); }
+.fondo { margin-block: -0.2rem; border-left: 1px solid var(--linea-2); }
+.barra-dia { position: relative; height: 1.375rem; padding: 0 0.6rem; border: 0; border-radius: 0; overflow: hidden; background: var(--relleno); color: var(--letra); font-size: 0.75rem; font-weight: 600; line-height: 1.375rem; text-align: left; text-overflow: ellipsis; white-space: nowrap; transition: background-color 150ms; }
+.barra-dia.empieza { margin-left: 0.2rem; padding-left: 0.4rem; border-start-start-radius: 4px; border-end-start-radius: 4px; }
+.barra-dia.acaba { margin-right: 0.2rem; border-start-end-radius: 4px; border-end-end-radius: 4px; }
+.barra-dia.motivo { background: var(--error-fondo); color: var(--error-tinta); font-weight: 700; }
+.horas { flex: 1 0 auto; min-height: calc(var(--horas) * var(--hora)); }
+.reloj { display: grid; grid-auto-rows: 1fr; }
+.reloj span { padding: 0.1rem 0.5rem 0 0; color: var(--suave); font-size: 0.75rem; line-height: 1.2; text-align: right; }
+.columna { position: relative; border-left: 1px solid var(--linea-2); background-image: linear-gradient(var(--linea-2) 1px, transparent 1px); background-size: 100% calc(100% / var(--horas)); }
+/* En la semana, si varias coinciden, el título importa más que la hora, que ya se ve en la rejilla. */
+.semanal .compartido b { display: none; }
+.bloque { position: absolute; display: flex; flex-direction: column; min-height: 1.1875rem; padding: 0 0.35rem; border: 0 solid transparent; border-width: 1px 3px 1px 1px; border-radius: 5px; background: var(--relleno) padding-box; color: var(--letra); overflow: hidden; font-size: 0.75rem; font-weight: 600; line-height: 1.0625rem; text-align: left; transition: background-color 150ms; }
+:is(.bloque, button.barra-dia):hover { background-color: color-mix(in srgb, var(--relleno) 88%, #000); }
+.bloque:focus-visible { z-index: 1; }
+.texto { flex: none; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: var(--lineas); overflow: hidden; overflow-wrap: anywhere; hyphens: auto; }
+.texto b { font-weight: 800; }
+.sitio { display: none; overflow: hidden; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
+.con-sitio .sitio { display: block; }
+.ahora { position: absolute; z-index: 1; inset-inline: 0; height: 2px; margin-top: -1px; background: var(--error-tinta); pointer-events: none; }
+.ahora::before { content: ""; position: absolute; left: -0.3rem; top: -0.25rem; width: 0.625rem; height: 0.625rem; border-radius: 50%; background: inherit; }
+
 /* Ventana de una actividad */
 .ventana { width: min(32rem, calc(100vw - 1.5rem)); max-height: calc(100dvh - 1.5rem); padding: 0; overflow: auto; overscroll-behavior: contain; background: var(--hoja); color: var(--tinta); border: 1px solid var(--linea); border-radius: 8px; box-shadow: 0 12px 28px -8px light-dark(rgb(23 27 32 / 0.14), rgb(0 0 0 / 0.52)); }
 .ventana::backdrop { background: rgb(15 18 22 / 0.5); }
@@ -247,7 +281,6 @@ h1 { min-width: 13.6rem; font-size: 1.625rem; font-weight: 800; line-height: 1.2
 .lateral { display: grid; gap: 1.25rem; }
 .suscribirse { padding: 1.1rem 1.25rem 1.25rem; background: var(--hoja); border: 1px solid var(--linea); border-radius: 8px; }
 .suscribirse h2 { font-size: 1.0625rem; font-weight: 750; line-height: 1.3; letter-spacing: -0.01em; }
-.suscribirse p { margin-top: 0.15rem; font-size: 0.875rem; color: var(--suave); }
 .suscribirse .boton { width: 100%; margin-top: 0.8rem; }
 .panel { display: grid; gap: 1.25rem; scroll-margin-block: 1rem; }
 .panel:empty { display: none; }
@@ -291,11 +324,12 @@ h1 { min-width: 13.6rem; font-size: 1.625rem; font-weight: 800; line-height: 1.2
 
 /* En ordenador, el mes cabe entero en la pantalla y las semanas se reparten el alto. */
 @media screen and (min-width: 61rem) and (min-height: 38rem) {
-  :root:not(.incrustada) body:has(#calendario:not([hidden])) {
+  :root:not(.incrustada) body:has(:is(#calendario, #horario):not([hidden])) {
     height: 100dvh;
     & main { display: flex; flex-direction: column; min-height: 0; padding-bottom: 0.75rem; }
     & .cuerpo { flex: 1; min-height: 0; grid-template-rows: minmax(0, 1fr); align-items: stretch; }
     & .calendario { height: auto; }
+    & .horario { --hora: 1.5rem; overflow-y: auto; scrollbar-width: thin; }
     & .lateral { display: flex; flex-direction: column; min-height: 0; }
     & .suscribirse { flex: none; }
     & .panel { align-content: start; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; border-radius: 8px; }
@@ -305,8 +339,7 @@ h1 { min-width: 13.6rem; font-size: 1.625rem; font-weight: 800; line-height: 1.2
   .barra { min-height: 3.25rem; padding-block: 0.2rem; }
   .lateral { gap: 0.75rem; }
   .suscribirse { padding: 0.75rem 1rem; }
-  .suscribirse p { display: none; }
-  .suscribirse .boton { margin-top: 0.5rem; min-height: 2.375rem; }
+    .suscribirse .boton { margin-top: 0.5rem; min-height: 2.375rem; }
   .logo img { width: 8.5rem; }
   main { padding-top: 0.5rem; }
   .mando { margin-bottom: 0.5rem; }
@@ -358,8 +391,9 @@ h1 { min-width: 13.6rem; font-size: 1.625rem; font-weight: 800; line-height: 1.2
 .incrustada .pie-incrustada { display: block; padding: 0 0.75rem 0.75rem; text-align: right; font-size: 0.875rem; }
 
 /* Sin ancho para una sola línea: el mes y sus flechas arriba, categorías y vista debajo */
-@media (max-width: 78rem) {
+@media (max-width: 84rem) {
   .mando { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+  .grupo { justify-self: end; }
   h1 { min-width: 0; }
 }
 @media (max-width: 44.99rem) {
@@ -368,8 +402,20 @@ h1 { min-width: 13.6rem; font-size: 1.625rem; font-weight: 800; line-height: 1.2
   .logo { padding-right: 0.65rem; }
   .marca { gap: 0.65rem; }
   .nombre { font-size: 1.25rem; }
-  h1 { font-size: 1.3125rem; }
+  h1 { font-size: 1.3125rem; line-height: 1.04; white-space: normal; }
   .mando { gap: 0.6rem 0.5rem; }
+  .mando :is(.segmento, .filtros) { grid-column: 1 / -1; }
+  .mando .segmento { order: 1; margin: 0; }
+  .segmento button { flex: 1; min-height: 2.25rem; padding-inline: 0.4rem; }
+  .filtros { order: 2; }
+  .horario { --reloj: 2.75rem; --hora: 3.6rem; }
+  .jornada-alto { flex-direction: column; justify-content: center; gap: 0; min-height: 3.25rem; padding-inline: 0; }
+  .jornada-alto > :first-child { font-size: 0.6875rem; letter-spacing: 0; }
+  .reloj span { padding-right: 0.3rem; font-size: 0.6875rem; }
+  .bloque { padding-inline: 0.2rem; font-size: 0.6875rem; line-height: 0.875rem; }
+  /* Siete columnas no dejan sitio para la hora: ya la dice la altura a la que está. */
+  .semanal .bloque b { display: none; }
+  .barra-dia, .barra-dia.empieza { padding-inline: 0.2rem; font-size: 0.6875rem; text-overflow: clip; }
   .grupo .boton { min-height: 2.75rem; }
   .grupo .icono { width: 2.75rem; }
 }
@@ -388,7 +434,7 @@ h1 { min-width: 13.6rem; font-size: 1.625rem; font-weight: 800; line-height: 1.2
 @media (forced-colors: active) {
   [aria-selected="true"] > .dia { outline: 2px solid Highlight; outline-offset: -2px; }
   .segmento [aria-pressed="true"], .filtro[aria-pressed="true"], .hoy .numero { forced-color-adjust: none; background: Highlight; color: HighlightText; }
-  .filtro i, .franja, .evento, .etiqueta, .cuando { forced-color-adjust: none; }
+  .filtro i, .franja, .evento, .bloque, .barra-dia, .etiqueta, .cuando { forced-color-adjust: none; }
 }
 
 /* En papel: el mes para el tablón, o la lista si es la vista abierta */
@@ -406,6 +452,9 @@ h1 { min-width: 13.6rem; font-size: 1.625rem; font-weight: 800; line-height: 1.2
   .fila, .ficha { break-inside: avoid; }
   [aria-selected="true"] > .dia { box-shadow: none; }
   .hoy .numero { background: none; color: inherit; }
+  .horario { height: 34rem; --hora: 1.5rem; }
+  .ahora { display: none; }
+  .jornada-alto.elegido { background: none; box-shadow: none; }
   .calendario { display: block; height: auto; }
   .fila:not(.dias) { min-height: 5.6rem; }
 }

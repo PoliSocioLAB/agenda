@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   direccionesCsv, leerCsv, leerFecha, leerHoras, leerEnlace, leerActividades, leerCierres,
-  sumarMeses, semanasDelMes, tramosDeSemana, estaCerrado, clave, buscarActividad, rutaActividad, paginaActividad, enGranada, enlaceGoogle, archivoIcs, calendarioIcs,
+  sumarMeses, semanaDe, colocarPorHoras, semanasDelMes, tramosDeSemana, estaCerrado, clave, buscarActividad, rutaActividad, paginaActividad, enGranada, enlaceGoogle, archivoIcs, calendarioIcs,
 } from '../datos.js';
 
 const ID = '1zZVeGweexKYRFG7szEi3G7z0XXRGLNjSYb50ICkyX04';
@@ -63,6 +63,17 @@ test('calendario', () => {
   for (const mes of ['2027-02', '2026-08', '2026-12']) assert.equal(semanasDelMes(mes).length, 6, mes);
   assert.equal(semanasDelMes('2026-08')[5][0], '2026-08-31');
   assert.equal(enGranada(new Date('2026-12-22T23:30:00Z')).dia, '2026-12-23');
+});
+
+test('semana y rejilla de horas', () => {
+  assert.deepEqual([semanaDe('2026-12-27')[0], semanaDe('2026-12-28')[6]], ['2026-12-21', '2027-01-03']);
+  const sitios = horas => colocarPorHoras(horas.map(([hora, fin = '']) => ({ hora, fin }))).map(s => [s.inicio, s.fin, s.columna, s.columnas]);
+  // Sin hora de fin, una hora. Las seguidas no se estorban; las que coinciden se reparten el ancho.
+  assert.deepEqual(sitios([['12:00'], ['11:00']]), [[660, 720, 0, 1], [720, 780, 0, 1]]);
+  assert.deepEqual(sitios([['10:00', '12:00'], ['10:30'], ['11:30'], ['12:30']]), [[600, 720, 0, 2], [630, 690, 1, 2], [690, 750, 1, 2], [750, 810, 0, 1]]);
+  assert.deepEqual(sitios([['22:00', '01:00'], ['']]), [[1320, 1440, 0, 1]]);
+  const barras = tramosDeSemana([{ dia: '2026-12-22', hasta: '2026-12-22', hora: '' }, { dia: '2026-12-20', hasta: '2026-12-24', hora: '' }], ['2026-12-22'], () => true);
+  assert.deepEqual(barras.map(b => [b.desde, b.hasta, b.nivel, b.empieza, b.acaba]), [[0, 0, 0, false, false], [0, 0, 1, true, true]]);
 });
 
 test('exportación a calendarios', () => {

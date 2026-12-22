@@ -29,10 +29,10 @@
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
   <link rel="preload" href="assets/fonts/schibsted-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preconnect" href="https://docs.google.com" crossorigin>
-  <link rel="modulepreload" href="datos.js?v=4">
-  <link rel="modulepreload" href="config.js?v=4">
-  <link rel="stylesheet" href="styles.css?v=4">
-  <script type="module" src="agenda.js?v=4"></script>
+  <link rel="modulepreload" href="datos.js?v=5">
+  <link rel="modulepreload" href="config.js?v=5">
+  <link rel="stylesheet" href="styles.css?v=5">
+  <script type="module" src="agenda.js?v=5"></script>
 </head>
 <body>
   <a class="saltar" href="#contenido">Saltar al contenido principal</a>
@@ -73,6 +73,8 @@
       </div>
       <div class="filtros" id="filtros" role="group" aria-label="Filtrar por categoría"></div>
       <div class="segmento" role="group" aria-label="Vista">
+        <button type="button" id="vDia" aria-pressed="false">Día</button>
+        <button type="button" id="vSemana" aria-pressed="false">Semana</button>
         <button type="button" id="vMes" aria-pressed="true">Mes</button>
         <button type="button" id="vLista" aria-pressed="false">Lista</button>
       </div>
@@ -99,12 +101,12 @@
 
     <div class="cuerpo">
       <div class="calendario" id="calendario" role="grid" aria-labelledby="mes"></div>
+      <div class="horario" id="horario" role="group" aria-labelledby="mes" hidden></div>
       <div class="lista" id="lista" hidden></div>
       <div class="lateral">
         <aside class="panel" id="panel" aria-label="Actividades del día y próximas"></aside>
         <section class="suscribirse" aria-labelledby="suscribirseTitulo">
           <h2 id="suscribirseTitulo">La agenda en tu calendario</h2>
-          <p>Se actualiza sola en Apple, Google u Outlook.</p>
           <button type="button" class="boton suscribir" id="suscribir" popovertarget="suscripcion"><svg aria-hidden="true"><use href="#i-anadir"/></svg>Suscribirse</button>
         </section>
       </div>
