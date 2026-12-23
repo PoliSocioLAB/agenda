@@ -10,7 +10,7 @@ REFRESH-INTERVAL;VALUE=DURATION:PT1H
 X-PUBLISHED-TTL:PT1H
 BEGIN:VEVENT
 UID:20250221-12kscmc@polisociolab.github.io
-DTSTAMP:20261222T131031Z
+DTSTAMP:20261223T133531Z
 DTSTART:20250221T093000Z
 SUMMARY:Conferencia de Jesús Aguirre: «Un médico en política»
 LOCATION:Aula Magna
@@ -22,7 +22,7 @@ URL:https://polisocio.ugr.es/sites/centros/polisocio/public/inline-files/C
 END:VEVENT
 BEGIN:VEVENT
 UID:20250303-mqql56@polisociolab.github.io
-DTSTAMP:20261222T131031Z
+DTSTAMP:20261223T133531Z
 DTSTART:20250303T120000Z
 SUMMARY:Charla-taller «Educación y cultura para una sociedad no violenta
  »
@@ -34,7 +34,7 @@ URL:https://polisocio.ugr.es/sites/centros/polisocio/public/inline-files/S
 END:VEVENT
 BEGIN:VEVENT
 UID:20250303-rg7ts5@polisociolab.github.io
-DTSTAMP:20261222T131031Z
+DTSTAMP:20261223T133531Z
 DTSTART:20250303T153000Z
 SUMMARY:Convivencia-taller para la realización de pancartas
 DESCRIPTION:Semana Cultural Feminista 2025.
@@ -44,7 +44,7 @@ URL:https://polisocio.ugr.es/sites/centros/polisocio/public/inline-files/S
 END:VEVENT
 BEGIN:VEVENT
 UID:20250304-1fw9qh5@polisociolab.github.io
-DTSTAMP:20261222T131031Z
+DTSTAMP:20261223T133531Z
 DTSTART:20250304T100000Z
 SUMMARY:Coloquio «El potencial trasnacional del movimiento feminista»
 DESCRIPTION:Semana Cultural Feminista 2025. II edición de los Coloquios s
@@ -55,7 +55,7 @@ URL:https://polisocio.ugr.es/sites/centros/polisocio/public/inline-files/S
 END:VEVENT
 BEGIN:VEVENT
 UID:20250304-9e0cmm@polisociolab.github.io
-DTSTAMP:20261222T131031Z
+DTSTAMP:20261223T133531Z
 DTSTART:20250304T110000Z
 SUMMARY:Materiales docentes y gestión de proyectos locales para la iguald
  ad y diversidad de género
@@ -67,7 +67,7 @@ URL:https://polisocio.ugr.es/sites/centros/polisocio/public/inline-files/S
 END:VEVENT
 BEGIN:VEVENT
 UID:20250304-mxge6f@polisociolab.github.io
-DTSTAMP:20261222T131031Z
+DTSTAMP:20261223T133531Z
 DTSTART:20250304T170000Z
 SUMMARY:Cinefórum-tertulia «The Hunting Ground»
 DESCRIPTION:Semana Cultural Feminista 2025. A cargo de Ana Burgués.
@@ -77,7 +77,7 @@ URL:https://polisocio.ugr.es/sites/centros/polisocio/public/inline-files/S
 END:VEVENT
 BEGIN:VEVENT
 UID:20250305-i59ss6@polisociolab.github.io
-DTSTAMP:20261222T131031Z
+DTSTAMP:20261223T133531Z
 DTSTART:20250305T100000Z
 SUMMARY:Conferencia «Violencia institucional: el caso de Juana Rivas»
 DESCRIPTION:Semana Cultural Feminista 2025. Imparte Carlos Aránguez\, abo
@@ -88,7 +88,7 @@ URL:https://polisocio.ugr.es/sites/centros/polisocio/public/inline-files/S
 END:VEVENT
 BEGIN:VEVENT
 UID:20250305-14kclfu@polisociolab.github.io
-DTSTAMP:20261222T131031Z
+DTSTAMP:20261223T133531Z
 DTSTART:20250305T150000Z
 SUMMARY:Mesa de investigaciones feministas
 DESCRIPTION:Semana Cultural Feminista 2025. TFM y tesis doctorales con per
@@ -99,7 +99,7 @@ URL:https://polisocio.ugr.es/sites/centros/polisocio/public/inline-files/S
 END:VEVENT
 BEGIN:VEVENT
 UID:20250306-1bzh420@polisociolab.github.io
-DTSTAMP:20261222T131031Z
+DTSTAMP:20261223T133531Z
 DTSTART:20250306T100000Z
 SUMMARY:Diálogo con Paloma Sánchez\, autora de «Discatopía»
 DESCRIPTION:Semana Cultural Feminista 2025. Reflexiones autoetnográficas 
@@ -110,7 +110,7 @@ URL:https://polisocio.ugr.es/sites/centros/polisocio/public/inline-files/S
 END:VEVENT
 BEGIN:VEVENT
 UID:20250306-1k2tsz4@polisociolab.github.io
-DTSTAMP:20261222T131031Z
+DTSTAMP:20261223T133531Z
 DTSTART:20250306T110000Z
 SUMMARY:Clausura de la Semana Cultural Feminista
 DESCRIPTION:Semana Cultural Feminista 2025. Entrega de premios «Pancartas
@@ -121,7 +121,7 @@ URL:https://polisocio.ugr.es/sites/centros/polisocio/public/inline-files/S
 END:VEVENT
 BEGIN:VEVENT
 UID:20250318-1ufzdbs@polisociolab.github.io
-DTSTAMP:20261222T131031Z
+DTSTAMP:20261223T133531Z
 DTSTART:20250318T100000Z
 SUMMARY:Día de la Facultad: «La democracia merece la pena»
 DESCRIPTION:Fernando Fernández-Llébrez.
@@ -131,7 +131,7 @@ URL:https://polisocio.ugr.es/sites/centros/polisocio/public/inline-files/C
 END:VEVENT
 BEGIN:VEVENT
 UID:20250318-e0on4c@polisociolab.github.io
-DTSTAMP:20261222T131031Z
+DTSTAMP:20261223T133531Z
 DTSTART:20250318T113000Z
 SUMMARY:Día de la Facultad: «La Constitución\, ayer y hoy»
 DESCRIPTION:Alfonso Guerra.
@@ -141,7 +141,7 @@ URL:https://polisocio.ugr.es/sites/centros/polisocio/public/inline-files/C
 END:VEVENT
 BEGIN:VEVENT
 UID:20250320-gnp9az@polisociolab.github.io
-DTSTAMP:20261222T131031Z
+DTSTAMP:20261223T133531Z
 DTSTART:20250320T090000Z
 SUMMARY:Día Internacional del Agua
 LOCATION:Salón de Grados
@@ -154,7 +154,7 @@ URL:https://polisocio.ugr.es/sites/centros/polisocio/public/inline-files/D
 END:VEVENT
 BEGIN:VEVENT
 UID:20250410-1eirj9z@polisociolab.github.io
-DTSTAMP:20261222T131031Z
+DTSTAMP:20261223T133531Z
 DTSTART:20250410T090000Z
 SUMMARY:Día Internacional del Pueblo Gitano 2025
 LOCATION:Salón de Grados
@@ -166,7 +166,7 @@ URL:https://polisocio.ugr.es/sites/centros/polisocio/public/inline-files/D
 END:VEVENT
 BEGIN:VEVENT
 UID:20250917-1hl52rq@polisociolab.github.io
-DTSTAMP:20261222T131031Z
+DTSTAMP:20261223T133531Z
 DTSTART:20250917T071500Z
 SUMMARY:Jornada de Bienvenida 2025-2026
 LOCATION:Aula Magna
@@ -177,7 +177,7 @@ URL:https://polisocio.ugr.es/sites/centros/polisocio/public/inline-files/P
 END:VEVENT
 BEGIN:VEVENT
 UID:20250919-qxoha0@polisociolab.github.io
-DTSTAMP:20261222T131031Z
+DTSTAMP:20261223T133531Z
 DTSTART:20250919T090000Z
 SUMMARY:Seminario «Genocidio en Gaza. Debates académicos interdisciplina
  res»
@@ -190,7 +190,7 @@ URL:https://polisocio.ugr.es/sites/centros/polisocio/public/inline-files/S
 END:VEVENT
 BEGIN:VEVENT
 UID:20251024-1ge10km@polisociolab.github.io
-DTSTAMP:20261222T131031Z
+DTSTAMP:20261223T133531Z
 DTSTART:20251024T093000Z
 SUMMARY:Seminario y taller de salud mental
 LOCATION:Salón de Grados
@@ -202,7 +202,7 @@ URL:https://polisocio.ugr.es/sites/centros/polisocio/public/inline-files/T
 END:VEVENT
 BEGIN:VEVENT
 UID:20251024-12mfnof@polisociolab.github.io
-DTSTAMP:20261222T131031Z
+DTSTAMP:20261223T133531Z
 DTSTART:20251024T153000Z
 SUMMARY:Conferencia de Irene Montero: «Feminismo para cambiarlo todo»
 LOCATION:Aula Magna
@@ -213,7 +213,7 @@ URL:https://polisocio.ugr.es/sites/centros/polisocio/public/inline-files/c
 END:VEVENT
 BEGIN:VEVENT
 UID:20251118-1w98k6g@polisociolab.github.io
-DTSTAMP:20261222T131031Z
+DTSTAMP:20261223T133531Z
 DTSTART:20251118T110000Z
 SUMMARY:Conferencia de Carmen Calvo: «Estructuras y fortalezas de la demo
  cracia: la Constitución»
@@ -225,7 +225,7 @@ URL:https://polisocio.ugr.es/sites/centros/polisocio/public/inline-files/C
 END:VEVENT
 BEGIN:VEVENT
 UID:20251120-1taougb@polisociolab.github.io
-DTSTAMP:20261222T131031Z
+DTSTAMP:20261223T133531Z
 DTSTART:20251120T113000Z
 SUMMARY:Conferencia de Joan Subirats: «Las políticas públicas ante la a
  ctual crisis de legitimidad democrática»
@@ -236,7 +236,7 @@ URL:https://polisocio.ugr.es/sites/centros/polisocio/public/inline-files/s
 END:VEVENT
 BEGIN:VEVENT
 UID:20251124-fhfr3h@polisociolab.github.io
-DTSTAMP:20261222T131031Z
+DTSTAMP:20261223T133531Z
 DTSTART:20251124T180000Z
 SUMMARY:Presentación del libro «Democracias en extinción. El espectro d
  e las autocracias electorales»
@@ -249,7 +249,7 @@ URL:https://polisocio.ugr.es/sites/centros/polisocio/public/inline-files/C
 END:VEVENT
 BEGIN:VEVENT
 UID:20251206-13gokmp@polisociolab.github.io
-DTSTAMP:20261222T131031Z
+DTSTAMP:20261223T133531Z
 DTSTART;VALUE=DATE:20251206
 DTEND;VALUE=DATE:20251207
 SUMMARY:Exposición por el Día de la Constitución 2025
@@ -261,7 +261,7 @@ URL:https://polisocio.ugr.es/sites/centros/polisocio/public/inline-files/d
 END:VEVENT
 BEGIN:VEVENT
 UID:20251217-cbkk6u@polisociolab.github.io
-DTSTAMP:20261222T131031Z
+DTSTAMP:20261223T133531Z
 DTSTART;VALUE=DATE:20251217
 DTEND;VALUE=DATE:20251218
 SUMMARY:Club de Lectura: Hannah Arendt
@@ -273,7 +273,7 @@ URL:https://polisocio.ugr.es/estudiantes/participacion/actividades
 END:VEVENT
 BEGIN:VEVENT
 UID:20260206-1xph54a@polisociolab.github.io
-DTSTAMP:20261222T131031Z
+DTSTAMP:20261223T133531Z
 DTSTART:20260206T090000Z
 DTEND:20260206T130000Z
 SUMMARY:Seminario de Giuseppina Tumminelli: «Power & Time»
@@ -286,7 +286,7 @@ URL:https://polisocio.ugr.es/sites/centros/polisocio/public/inline-files/C
 END:VEVENT
 BEGIN:VEVENT
 UID:20260206-zb493a@polisociolab.github.io
-DTSTAMP:20261222T131031Z
+DTSTAMP:20261223T133531Z
 DTSTART:20260206T113000Z
 SUMMARY:Presentación del libro «Reflexiones para el Tercer Milenio [Huma
  nismo o barbarie]»
@@ -298,7 +298,7 @@ URL:https://polisocio.ugr.es/sites/centros/polisocio/public/inline-files/P
 END:VEVENT
 BEGIN:VEVENT
 UID:20260213-1l6gamw@polisociolab.github.io
-DTSTAMP:20261222T131031Z
+DTSTAMP:20261223T133531Z
 DTSTART:20260213T090000Z
 DTEND:20260213T130000Z
 SUMMARY:Seminario de Giuseppina Tumminelli: «Transformations of Urban Spa
@@ -312,7 +312,7 @@ URL:https://polisocio.ugr.es/sites/centros/polisocio/public/inline-files/C
 END:VEVENT
 BEGIN:VEVENT
 UID:20260226-1ez9onw@polisociolab.github.io
-DTSTAMP:20261222T131031Z
+DTSTAMP:20261223T133531Z
 DTSTART:20260226T093000Z
 SUMMARY:Acto homenaje al Prof. Julio Iglesias de Ussel
 LOCATION:Aula Magna
@@ -324,7 +324,7 @@ URL:https://polisocio.ugr.es/sites/centros/polisocio/public/inline-files/A
 END:VEVENT
 BEGIN:VEVENT
 UID:20260226-1wk6q94@polisociolab.github.io
-DTSTAMP:20261222T131031Z
+DTSTAMP:20261223T133531Z
 DTSTART:20260226T110000Z
 SUMMARY:Conferencia «Artsakh\, rostros de una limpieza étnica»
 LOCATION:Salón de Actos\, Instituto de la Paz y los Conflictos (Edificio 
@@ -336,7 +336,7 @@ URL:https://polisocio.ugr.es/sites/centros/polisocio/public/inline-files/E
 END:VEVENT
 BEGIN:VEVENT
 UID:20260226-10sz2jh@polisociolab.github.io
-DTSTAMP:20261222T131031Z
+DTSTAMP:20261223T133531Z
 DTSTART:20260226T190000Z
 SUMMARY:Inauguración de la exposición «Artsakh\, rostros de una limpiez
  a étnica»
@@ -347,7 +347,7 @@ URL:https://polisocio.ugr.es/sites/centros/polisocio/public/inline-files/E
 END:VEVENT
 BEGIN:VEVENT
 UID:20260227-zxu8ik@polisociolab.github.io
-DTSTAMP:20261222T131031Z
+DTSTAMP:20261223T133531Z
 DTSTART:20260227T100000Z
 SUMMARY:Conferencia de Julio Iglesias de Ussel: «El tiempo en la sociedad
   y la política»
@@ -358,7 +358,7 @@ URL:https://polisocio.ugr.es/sites/centros/polisocio/public/inline-files/C
 END:VEVENT
 BEGIN:VEVENT
 UID:20260227-1ohca59@polisociolab.github.io
-DTSTAMP:20261222T131031Z
+DTSTAMP:20261223T133531Z
 DTSTART:20260227T170000Z
 SUMMARY:Debate «Andalucía\, federalismo y plurinacionalidad»
 LOCATION:Salón de Grados
@@ -370,7 +370,7 @@ URL:https://polisocio.ugr.es/sites/centros/polisocio/public/inline-files/C
 END:VEVENT
 BEGIN:VEVENT
 UID:20260303-1s81xyt@polisociolab.github.io
-DTSTAMP:20261222T131031Z
+DTSTAMP:20261223T133531Z
 DTSTART:20260303T110000Z
 SUMMARY:«La equidad como compromiso personal\, político y profesional»
 LOCATION:Aula Magna
@@ -381,7 +381,7 @@ URL:https://polisocio.ugr.es/sites/centros/polisocio/public/inline-files/S
 END:VEVENT
 BEGIN:VEVENT
 UID:20260303-3qckwr@polisociolab.github.io
-DTSTAMP:20261222T131031Z
+DTSTAMP:20261223T133531Z
 DTSTART:20260303T170000Z
 SUMMARY:«Entre la vigencia y la investigación»: conversación sobre el 
  Patronato de Protección a la Mujer
@@ -394,7 +394,7 @@ URL:https://polisocio.ugr.es/sites/centros/polisocio/public/inline-files/S
 END:VEVENT
 BEGIN:VEVENT
 UID:20260304-1j10vel@polisociolab.github.io
-DTSTAMP:20261222T131031Z
+DTSTAMP:20261223T133531Z
 DTSTART:20260304T100000Z
 SUMMARY:Charla-coloquio «Berta Wilhelmi. Feminismo\, empresa y transforma
  ción social»
@@ -407,7 +407,7 @@ URL:https://polisocio.ugr.es/sites/centros/polisocio/public/inline-files/S
 END:VEVENT
 BEGIN:VEVENT
 UID:20260304-1ya7e40@polisociolab.github.io
-DTSTAMP:20261222T131031Z
+DTSTAMP:20261223T133531Z
 DTSTART:20260304T113000Z
 SUMMARY:Pamela Palenciano: «No es tóxico\, es violencia»
 LOCATION:Aula Magna
@@ -418,7 +418,7 @@ URL:https://polisocio.ugr.es/sites/centros/polisocio/public/inline-files/S
 END:VEVENT
 BEGIN:VEVENT
 UID:20260306-1rr64uw@polisociolab.github.io
-DTSTAMP:20261222T131031Z
+DTSTAMP:20261223T133531Z
 DTSTART:20260306T160000Z
 SUMMARY:Carla Antonelli: «Feminismo diverso: activismo LGTBIQ+ y justicia
   social»
@@ -430,7 +430,7 @@ URL:https://polisocio.ugr.es/sites/centros/polisocio/public/inline-files/S
 END:VEVENT
 BEGIN:VEVENT
 UID:20260309-580gyz@polisociolab.github.io
-DTSTAMP:20261222T131031Z
+DTSTAMP:20261223T133531Z
 DTSTART:20260309T093000Z
 SUMMARY:Jornada 25 Aniversario de la Asociación Mujeres Politólogas
 LOCATION:Salón de Grados
@@ -441,7 +441,7 @@ URL:https://polisocio.ugr.es/sites/centros/polisocio/public/inline-files/S
 END:VEVENT
 BEGIN:VEVENT
 UID:20260312-1u3phie@polisociolab.github.io
-DTSTAMP:20261222T131031Z
+DTSTAMP:20261223T133531Z
 DTSTART:20260312T170000Z
 SUMMARY:Presentación del libro «El canto humanista de El Maravilloso Mag
  o de Oz»
@@ -453,7 +453,7 @@ URL:https://polisocio.ugr.es/sites/centros/polisocio/public/inline-files/C
 END:VEVENT
 BEGIN:VEVENT
 UID:20260313-h3a0hh@polisociolab.github.io
-DTSTAMP:20261222T131031Z
+DTSTAMP:20261223T133531Z
 DTSTART:20260313T080000Z
 DTEND:20260313T140000Z
 SUMMARY:Jornadas de Orientación Profesional y Empleabilidad
@@ -465,7 +465,7 @@ URL:https://polisocio.ugr.es/sites/centros/polisocio/public/inline-files/J
 END:VEVENT
 BEGIN:VEVENT
 UID:20260407-sop9ao@polisociolab.github.io
-DTSTAMP:20261222T131031Z
+DTSTAMP:20261223T133531Z
 DTSTART:20260407T090000Z
 SUMMARY:Conferencia «La mujer en la democracia»
 LOCATION:Aula Magna
@@ -476,7 +476,7 @@ URL:https://polisocio.ugr.es/sites/centros/polisocio/public/inline-files/A
 END:VEVENT
 BEGIN:VEVENT
 UID:20260408-1eirj9w@polisociolab.github.io
-DTSTAMP:20261222T131031Z
+DTSTAMP:20261223T133531Z
 DTSTART:20260408T110000Z
 SUMMARY:Día Internacional del Pueblo Gitano 2026
 LOCATION:Aula Magna
@@ -489,7 +489,7 @@ URL:https://polisocio.ugr.es/sites/centros/polisocio/public/inline-files/2
 END:VEVENT
 BEGIN:VEVENT
 UID:20260413-1lbi8vx@polisociolab.github.io
-DTSTAMP:20261222T131031Z
+DTSTAMP:20261223T133531Z
 DTSTART;VALUE=DATE:20260413
 DTEND;VALUE=DATE:20260416
 SUMMARY:I Viaje a las Instituciones Europeas
@@ -501,7 +501,7 @@ URL:https://polisocio.ugr.es/sites/centros/polisocio/public/inline-files/B
 END:VEVENT
 BEGIN:VEVENT
 UID:20260427-1m4qwwc@polisociolab.github.io
-DTSTAMP:20261222T131031Z
+DTSTAMP:20261223T133531Z
 DTSTART:20260427T093000Z
 SUMMARY:Lunes de Libros
 LOCATION:Patio\, Salón de Grados y Aula 13
@@ -514,7 +514,7 @@ URL:https://polisocio.ugr.es/sites/centros/polisocio/public/inline-files/L
 END:VEVENT
 BEGIN:VEVENT
 UID:20260429-1bphyr4@polisociolab.github.io
-DTSTAMP:20261222T131031Z
+DTSTAMP:20261223T133531Z
 DTSTART:20260429T093000Z
 SUMMARY:Presentación «La soledad en personas de 55 o más años en Andal
  ucía»
@@ -527,7 +527,7 @@ URL:https://polisocio.ugr.es/sites/centros/polisocio/public/inline-files/L
 END:VEVENT
 BEGIN:VEVENT
 UID:20260504-1romk27@polisociolab.github.io
-DTSTAMP:20261222T131031Z
+DTSTAMP:20261223T133531Z
 DTSTART;VALUE=DATE:20260504
 DTEND;VALUE=DATE:20260507
 SUMMARY:III Viaje a las Instituciones Españolas
@@ -540,7 +540,7 @@ URL:https://polisocio.ugr.es/sites/centros/polisocio/public/inline-files/V
 END:VEVENT
 BEGIN:VEVENT
 UID:20260506-nigbbi@polisociolab.github.io
-DTSTAMP:20261222T131031Z
+DTSTAMP:20261223T133531Z
 DTSTART:20260506T160000Z
 SUMMARY:Ágora en defensa de la Universidad pública
 LOCATION:Salón de Grados
@@ -552,7 +552,7 @@ URL:https://polisocio.ugr.es/sites/centros/polisocio/public/inline-files/%
 END:VEVENT
 BEGIN:VEVENT
 UID:20260513-1er1pij@polisociolab.github.io
-DTSTAMP:20261222T131031Z
+DTSTAMP:20261223T133531Z
 DTSTART:20260513T150000Z
 SUMMARY:Club de Lectura: «El canto humanista de El Maravilloso Mago de Oz
  »
@@ -565,7 +565,7 @@ URL:https://polisocio.ugr.es/sites/centros/polisocio/public/inline-files/C
 END:VEVENT
 BEGIN:VEVENT
 UID:20260514-1supoea@polisociolab.github.io
-DTSTAMP:20261222T131031Z
+DTSTAMP:20261223T133531Z
 DTSTART:20260514T160000Z
 SUMMARY:Presentación del libro «Las bombas de Palomares 60 años despué
  s»
@@ -577,7 +577,7 @@ URL:https://polisocio.ugr.es/sites/centros/polisocio/public/inline-files/c
 END:VEVENT
 BEGIN:VEVENT
 UID:20260518-2kdewa@polisociolab.github.io
-DTSTAMP:20261222T131031Z
+DTSTAMP:20261223T133531Z
 DTSTART:20260518T100000Z
 SUMMARY:Conferencia «Negociación y parlamentarismo: el papel de los naci
  onalismos periféricos»
@@ -591,7 +591,7 @@ URL:https://polisocio.ugr.es/sites/centros/polisocio/public/inline-files/%
 END:VEVENT
 BEGIN:VEVENT
 UID:20260521-1mlfple@polisociolab.github.io
-DTSTAMP:20261222T131031Z
+DTSTAMP:20261223T133531Z
 DTSTART:20260521T070000Z
 SUMMARY:Encuentro de mujeres migrantes por el derecho a la participación 
  política en Europa
@@ -604,7 +604,7 @@ URL:https://polisocio.ugr.es/sites/centros/polisocio/public/inline-files/P
 END:VEVENT
 BEGIN:VEVENT
 UID:20260525-hcgig4@polisociolab.github.io
-DTSTAMP:20261222T131031Z
+DTSTAMP:20261223T133531Z
 DTSTART:20260525T171500Z
 SUMMARY:Encuentro con Enric González y Javier Aznar: «De qué hablamos»
 DESCRIPTION:Clausura del ciclo «De qué hablamos cuando hablamos de».
@@ -614,7 +614,7 @@ URL:https://polisocio.ugr.es/sites/centros/polisocio/public/inline-files/C
 END:VEVENT
 BEGIN:VEVENT
 UID:20260624-42cu5k@polisociolab.github.io
-DTSTAMP:20261222T131031Z
+DTSTAMP:20261223T133531Z
 DTSTART:20260624T073000Z
 DTEND:20260624T110000Z
 SUMMARY:Taller 1 de IA Generativa para la docencia
@@ -626,7 +626,7 @@ URL:https://polisocio.ugr.es/estudiantes/participacion/actividades
 END:VEVENT
 BEGIN:VEVENT
 UID:20260625-42cu5k@polisociolab.github.io
-DTSTAMP:20261222T131031Z
+DTSTAMP:20261223T133531Z
 DTSTART:20260625T073000Z
 DTEND:20260625T110000Z
 SUMMARY:Taller 1 de IA Generativa para la docencia
@@ -638,7 +638,7 @@ URL:https://polisocio.ugr.es/estudiantes/participacion/actividades
 END:VEVENT
 BEGIN:VEVENT
 UID:20260701-w1i3or@polisociolab.github.io
-DTSTAMP:20261222T131031Z
+DTSTAMP:20261223T133531Z
 DTSTART:20260701T073000Z
 DTEND:20260701T110000Z
 SUMMARY:Taller 2 de IA Generativa para la docencia
@@ -650,7 +650,7 @@ URL:https://polisocio.ugr.es/estudiantes/participacion/actividades
 END:VEVENT
 BEGIN:VEVENT
 UID:20260702-w1i3or@polisociolab.github.io
-DTSTAMP:20261222T131031Z
+DTSTAMP:20261223T133531Z
 DTSTART:20260702T073000Z
 DTEND:20260702T110000Z
 SUMMARY:Taller 2 de IA Generativa para la docencia
@@ -662,7 +662,7 @@ URL:https://polisocio.ugr.es/estudiantes/participacion/actividades
 END:VEVENT
 BEGIN:VEVENT
 UID:20260909-kjcg6p@polisociolab.github.io
-DTSTAMP:20261222T131031Z
+DTSTAMP:20261223T133531Z
 DTSTART;VALUE=DATE:20260909
 DTEND;VALUE=DATE:20260924
 SUMMARY:Exposición homenaje al profesor Juan J. Linz
@@ -675,7 +675,7 @@ URL:https://polisocio.ugr.es/sites/centros/polisocio/public/inline-files/J
 END:VEVENT
 BEGIN:VEVENT
 UID:20260909-1pev3ya@polisociolab.github.io
-DTSTAMP:20261222T131031Z
+DTSTAMP:20261223T133531Z
 DTSTART:20260909T170000Z
 SUMMARY:Inauguración del XVIII Congreso de la AECPA
 LOCATION:Crucero del Hospital Real
@@ -687,7 +687,7 @@ URL:https://polisocio.ugr.es/sites/centros/polisocio/public/inline-files/I
 END:VEVENT
 BEGIN:VEVENT
 UID:20260918-u49h9n@polisociolab.github.io
-DTSTAMP:20261222T131031Z
+DTSTAMP:20261223T133531Z
 DTSTART:20260918T103000Z
 SUMMARY:Encuentro con Iván Redondo: «El poder desde dentro»
 LOCATION:Aula Magna
@@ -699,7 +699,7 @@ URL:https://polisocio.ugr.es/sites/centros/polisocio/public/inline-files/C
 END:VEVENT
 BEGIN:VEVENT
 UID:20260925-1jizwys@polisociolab.github.io
-DTSTAMP:20261222T131031Z
+DTSTAMP:20261223T133531Z
 DTSTART:20260925T071500Z
 SUMMARY:Jornada de Bienvenida 2026-2027
 LOCATION:Aula Magna
@@ -711,7 +711,7 @@ URL:https://polisocio.ugr.es/sites/centros/polisocio/public/inline-files/J
 END:VEVENT
 BEGIN:VEVENT
 UID:20260929-10tcu3f@polisociolab.github.io
-DTSTAMP:20261222T131031Z
+DTSTAMP:20261223T133531Z
 DTSTART:20260929T100000Z
 SUMMARY:Meritxell Batet: «Retos y controversias de la política española
   actual»
@@ -724,7 +724,7 @@ URL:https://polisocio.ugr.es/sites/centros/polisocio/public/inline-files/C
 END:VEVENT
 BEGIN:VEVENT
 UID:20261001-1ktrype@polisociolab.github.io
-DTSTAMP:20261222T131031Z
+DTSTAMP:20261223T133531Z
 DTSTART;VALUE=DATE:20261001
 DTEND;VALUE=DATE:20261010
 SUMMARY:Elecciones a representantes de curso 2026-2027
@@ -737,7 +737,7 @@ URL:https://polisocio.ugr.es/sites/centros/polisocio/public/inline-files/L
 END:VEVENT
 BEGIN:VEVENT
 UID:20261016-yak14c@polisociolab.github.io
-DTSTAMP:20261222T131031Z
+DTSTAMP:20261223T133531Z
 DTSTART:20261016T073000Z
 DTEND:20261016T113000Z
 SUMMARY:Cambiar la mirada: juventud\, género y transformación social
@@ -750,7 +750,7 @@ URL:https://polisocio.ugr.es/sites/centros/polisocio/public/inline-files/E
 END:VEVENT
 BEGIN:VEVENT
 UID:20261026-1pv6kz5@polisociolab.github.io
-DTSTAMP:20261222T131031Z
+DTSTAMP:20261223T133531Z
 DTSTART:20261026T100000Z
 SUMMARY:Seminario «El precio por dar la cara»
 LOCATION:Salón de Grados
@@ -762,7 +762,7 @@ URL:https://polisocio.ugr.es/sites/centros/polisocio/public/inline-files/A
 END:VEVENT
 BEGIN:VEVENT
 UID:20261026-1gkh3zb@polisociolab.github.io
-DTSTAMP:20261222T131031Z
+DTSTAMP:20261223T133531Z
 DTSTART:20261026T180000Z
 SUMMARY:Presentación del libro «Heroísmo cívico y humanismo en Tintín
  »
@@ -775,7 +775,7 @@ URL:https://polisocio.ugr.es/sites/centros/polisocio/public/inline-files/L
 END:VEVENT
 BEGIN:VEVENT
 UID:20261107-gzg0sz@polisociolab.github.io
-DTSTAMP:20261222T131031Z
+DTSTAMP:20261223T133531Z
 DTSTART;VALUE=DATE:20261107
 DTEND;VALUE=DATE:20261109
 SUMMARY:Carrera Universidad - Ciudad de Granada 2026
@@ -787,7 +787,7 @@ URL:https://polisocio.ugr.es/sites/centros/polisocio/public/inline-files/C
 END:VEVENT
 BEGIN:VEVENT
 UID:20261112-1ifyh0f@polisociolab.github.io
-DTSTAMP:20261222T131031Z
+DTSTAMP:20261223T133531Z
 DTSTART:20261112T160000Z
 SUMMARY:Inauguración de la exposición «Una cartografía del dolor. Gran
  ada 1936-XXXX»
@@ -799,7 +799,7 @@ URL:https://polisocio.ugr.es/sites/centros/polisocio/public/inline-files/E
 END:VEVENT
 BEGIN:VEVENT
 UID:20261119-jddmdo@polisociolab.github.io
-DTSTAMP:20261222T131031Z
+DTSTAMP:20261223T133531Z
 DTSTART:20261119T090000Z
 SUMMARY:Presentación del libro «El triunfo del socialismo en el siglo XX
  I»
@@ -812,7 +812,7 @@ URL:https://polisocio.ugr.es/sites/centros/polisocio/public/inline-files/T
 END:VEVENT
 BEGIN:VEVENT
 UID:20261120-16qao3q@polisociolab.github.io
-DTSTAMP:20261222T131031Z
+DTSTAMP:20261223T133531Z
 DTSTART:20261120T160000Z
 DTEND:20261120T203000Z
 SUMMARY:Jornada antirracista «El Sur como norte»
@@ -825,7 +825,7 @@ URL:https://polisocio.ugr.es/sites/centros/polisocio/public/inline-files/J
 END:VEVENT
 BEGIN:VEVENT
 UID:20261120-kjs2lt@polisociolab.github.io
-DTSTAMP:20261222T131031Z
+DTSTAMP:20261223T133531Z
 DTSTART:20261120T170000Z
 SUMMARY:Debate electoral 20N
 LOCATION:Aula Magna
@@ -836,7 +836,7 @@ URL:https://polisocio.ugr.es/sites/centros/polisocio/public/inline-files/D
 END:VEVENT
 BEGIN:VEVENT
 UID:20261123-1fhn0xv@polisociolab.github.io
-DTSTAMP:20261222T131031Z
+DTSTAMP:20261223T133531Z
 DTSTART;VALUE=DATE:20261123
 DTEND;VALUE=DATE:20261210
 SUMMARY:Exposición bibliográfica «Constitución: el alma de los Estados
@@ -849,7 +849,7 @@ URL:https://polisocio.ugr.es/sites/centros/polisocio/public/inline-files/C
 END:VEVENT
 BEGIN:VEVENT
 UID:20261126-lvh14@polisociolab.github.io
-DTSTAMP:20261222T131031Z
+DTSTAMP:20261223T133531Z
 DTSTART:20261126T160000Z
 SUMMARY:Encuentro «Sures que se encuentran\, mujeres que cuentan»
 LOCATION:Aula Magna
@@ -861,7 +861,7 @@ URL:https://polisocio.ugr.es/sites/centros/polisocio/public/inline-files/S
 END:VEVENT
 BEGIN:VEVENT
 UID:20261130-1vc3m0v@polisociolab.github.io
-DTSTAMP:20261222T131031Z
+DTSTAMP:20261223T133531Z
 DTSTART:20261130T150000Z
 SUMMARY:Cartografía de las violencias machistas
 LOCATION:Salón de Grados
@@ -872,7 +872,7 @@ URL:https://polisocio.ugr.es/sites/centros/polisocio/public/inline-files/C
 END:VEVENT
 BEGIN:VEVENT
 UID:20261203-yqgs0u@polisociolab.github.io
-DTSTAMP:20261222T131031Z
+DTSTAMP:20261223T133531Z
 DTSTART:20261203T180000Z
 SUMMARY:Presentación del libro «Salirse del tablero»
 LOCATION:Aula Magna
@@ -885,7 +885,7 @@ URL:https://polisocio.ugr.es/sites/centros/polisocio/public/inline-files/C
 END:VEVENT
 BEGIN:VEVENT
 UID:20261211-lflovm@polisociolab.github.io
-DTSTAMP:20261222T131031Z
+DTSTAMP:20261223T133531Z
 DTSTART:20261211T083000Z
 SUMMARY:Taller Educación Abierta
 LOCATION:Laboratorio Cuantitativo
@@ -895,7 +895,7 @@ CATEGORIES:PoliSocioLAB
 END:VEVENT
 BEGIN:VEVENT
 UID:20261216-eno0pm@polisociolab.github.io
-DTSTAMP:20261222T131031Z
+DTSTAMP:20261223T133531Z
 DTSTART:20261216T093000Z
 SUMMARY:Concurso Plaza 2/7/2026
 LOCATION:Salón de Grados
@@ -906,7 +906,7 @@ CATEGORIES:Institucional
 END:VEVENT
 BEGIN:VEVENT
 UID:20261216-a15xvo@polisociolab.github.io
-DTSTAMP:20261222T131031Z
+DTSTAMP:20261223T133531Z
 DTSTART:20261216T113000Z
 SUMMARY:Distinguidos Alumni: Elisa Rodríguez Ortiz
 LOCATION:Vestíbulo de la Facultad
@@ -917,7 +917,7 @@ URL:https://polisocio.ugr.es/sites/centros/polisocio/public/inline-files/D
 END:VEVENT
 BEGIN:VEVENT
 UID:20261218-lflovm@polisociolab.github.io
-DTSTAMP:20261222T131031Z
+DTSTAMP:20261223T133531Z
 DTSTART:20261218T083000Z
 SUMMARY:Taller Educación Abierta
 LOCATION:Laboratorio Cuantitativo
@@ -927,7 +927,7 @@ CATEGORIES:PoliSocioLAB
 END:VEVENT
 BEGIN:VEVENT
 UID:20261218-1utyp58@polisociolab.github.io
-DTSTAMP:20261222T131031Z
+DTSTAMP:20261223T133531Z
 DTSTART:20261218T110000Z
 SUMMARY:Junta de Facultad
 LOCATION:Salón de Grados
@@ -935,7 +935,7 @@ CATEGORIES:Institucional
 END:VEVENT
 BEGIN:VEVENT
 UID:20261218-1928nqg@polisociolab.github.io
-DTSTAMP:20261222T131031Z
+DTSTAMP:20261223T133531Z
 DTSTART:20261218T130000Z
 SUMMARY:Copa de Navidad
 LOCATION:Aula Polivalente
@@ -943,11 +943,19 @@ CATEGORIES:Institucional
 END:VEVENT
 BEGIN:VEVENT
 UID:20261223-1rg3wzj@polisociolab.github.io
-DTSTAMP:20261222T131031Z
+DTSTAMP:20261223T133531Z
 DTSTART:20261223T110000Z
 SUMMARY:Juegos de mesa
 LOCATION:Hall
 DESCRIPTION:Convocatoria de la Biblioteca de la Facultad para ....
 CATEGORIES:Biblioteca
+END:VEVENT
+BEGIN:VEVENT
+UID:20270218-1vkmkuo@polisociolab.github.io
+DTSTAMP:20261223T133531Z
+DTSTART:20270218T160000Z
+SUMMARY:IPAZ- Ciclo de Miradas al Mundo
+LOCATION:Salón de Grados
+CATEGORIES:Institucional
 END:VEVENT
 END:VCALENDAR
